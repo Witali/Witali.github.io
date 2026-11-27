@@ -68,7 +68,7 @@ return `<!doctype html>
 <link rel="alternate" type="application/atom+xml" title="${e(config.title)}" href="${basePath}/feed.xml">
 <meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(config.description)}">
 <meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:url" content="${e(pageUrl)}">
-<meta property="og:image" content="${e(new URL(asset('workbench.png'), siteUrl).href)}">
+<meta property="og:image" content="${e(new URL(asset('workbench-zx-spectrum.png'), siteUrl).href)}">
 <link rel="stylesheet" href="${asset('styles.css')}">${compact ? '' : `<script src="${asset('journal.js')}" defer></script>`}
 ${analyticsScript(measurementId, basePath, siteUrl)}
 </head><body id="top">
@@ -84,7 +84,7 @@ ${privacyOnly ? `<section class="privacy-page prose" id="privacy"><p class="eyeb
 <p>Подробнее: <a href="https://policies.google.com/technologies/partner-sites">как Google использует данные с сайтов, работающих с его сервисами</a>.</p></section>` : projectsOnly ? renderProjects() : `
 <section class="intro" id="about" aria-labelledby="intro-title">
 <div class="intro-copy"><p class="eyebrow"><span class="status-dot"></span>${e(intro.data.eyebrow)}</p><h1 id="intro-title">${e(intro.data.title)}</h1><div class="intro-text prose">${markdown.render(intro.content)}</div><a class="text-link" href="#journal">Что нового на верстаке <span aria-hidden="true">↓</span></a></div>
-<figure class="hero"><img src="${asset('workbench.png')}" width="1942" height="809" alt="Иллюстрация мастерской: программист с кружкой за столом, кот, микросхемы и ретрокомпьютеры" fetchpriority="high"><figcaption><span>Код. Паяльник. Ещё одна идея.</span><span>Личная территория экспериментов</span></figcaption></figure>
+<figure class="hero"><img src="${asset('workbench-zx-spectrum.png')}" width="1672" height="941" alt="Мастерская в стиле ZX Spectrum: программист, чемодан электроники, кот и ретрокомпьютер" fetchpriority="high"><figcaption><span>Код. Паяльник. Ещё одна идея.</span><span>Личная территория экспериментов</span></figcaption></figure>
 </section>
 <section class="journal" id="journal" aria-labelledby="journal-title"><div class="journal-heading"><div><p class="eyebrow">Заметки с рабочего стола</p><h2 id="journal-title">Дневник разработки<span class="heading-dot">.</span></h2></div><a class="rss-link" href="${basePath}/feed.xml">RSS <span aria-hidden="true">↗</span></a></div>
 <div class="journal-layout"><div class="feed">
