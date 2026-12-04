@@ -5,6 +5,16 @@ draft: true
 format: article
 tags: [JavaScript, Игры, Expedition33-JS]
 description: Фанатская боевая миниатюра по мотивам Expedition 33 — с пошаговыми решениями, парированием, процедурной графикой и музыкой в ZIP размером 13 КиБ.
+videos:
+  - label: Полный ролик — 2 минуты, озвучка и субтитры RU / EN
+    url: https://youtu.be/vp2-Mvv5JCo
+    published: '2026-12-04'
+  - label: Shorts — русская озвучка и субтитры
+    url: https://youtube.com/shorts/diUQkmRo_-Y
+    published: '2026-12-04'
+  - label: Shorts — английская озвучка и субтитры
+    url: https://youtube.com/shorts/6dstCxayctM
+    published: '2026-12-04'
 sources:
   - label: Expedition33-JS — играть в браузере
     url: https://witali.github.io/Expedition33-JS/
@@ -26,6 +36,12 @@ sources:
 [![Начало боя: Maelle, Verso и Lune против Renoir, очередь ходов, здоровье и меню действий](images/battle.jpg)](images/battle.jpg)
 
 <!-- more -->
+
+## Видеодемонстрация
+
+Бой, графику и музыку можно посмотреть в [двухминутном ролике](https://youtu.be/vp2-Mvv5JCo).
+В настройках плеера доступны русская и английская аудиодорожки, а также выбираемые субтитры на обоих языках.
+Есть и две короткие версии: [русский Shorts](https://youtube.com/shorts/diUQkmRo_-Y) и [английский Shorts](https://youtube.com/shorts/6dstCxayctM), каждая со своей озвучкой и вшитыми субтитрами.
 
 ## Как проходит бой
 

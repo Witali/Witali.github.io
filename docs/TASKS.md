@@ -7,5 +7,5 @@
 - Draft: [Battle with Renoir in 13 KiB](../drafts/2026-12-04-expedition33-js-review/index.md).
 - Public repository: https://github.com/Witali/Expedition33-JS
 - Scope: an unofficial standalone fan battle demo inspired by Clair Obscur: Expedition 33. Distinguish ZIP size, startup decoder memory, and website behavior; distinguish project verification reports from this review's browser observations.
-- Video: a separate gameplay video is still in preparation. No YouTube URL has been supplied; the written draft is independent of that video.
+- Video: linked the public full video with selectable Russian/English audio and captions, plus Russian and English Shorts. All three were published on 2026-12-04; both Shorts use the full video as their related video on YouTube.
 - Publication: not authorized by the review handoff; keep this draft local until approved.

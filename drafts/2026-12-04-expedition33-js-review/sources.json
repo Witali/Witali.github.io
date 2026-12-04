@@ -52,8 +52,61 @@
     "physicalPhoneTested": false,
     "speakerListeningBenchmark": false
   },
-  "video": {
-    "status": "in preparation; no public URL supplied"
-  },
-  "publicationAuthorized": false
+  "publicationAuthorized": false,
+  "videos": [
+    {
+      "url": "https://youtu.be/vp2-Mvv5JCo",
+      "kind": "full",
+      "audioLanguages": [
+        "ru",
+        "en"
+      ],
+      "captionLanguages": [
+        "ru",
+        "en"
+      ],
+      "captionType": "selectable",
+      "title": "Бой в стиле Expedition 33 — графика и музыка в ZIP на 13 КиБ",
+      "published": "2026-12-04",
+      "publicPageVerified": true,
+      "publishedTimestamp": "2026-12-04T03:53:37-08:00"
+    },
+    {
+      "url": "https://youtube.com/shorts/diUQkmRo_-Y",
+      "kind": "short",
+      "audioLanguages": [
+        "ru"
+      ],
+      "captionLanguages": [
+        "ru"
+      ],
+      "captionType": "burned-in",
+      "relatedVideo": "https://youtu.be/vp2-Mvv5JCo",
+      "title": "Вся игра — 13 КиБ в ZIP! Бой в стиле Expedition 33 #Shorts",
+      "published": "2026-12-04",
+      "publicPageVerified": true,
+      "publishedTimestamp": "2026-12-04T03:56:30-08:00"
+    },
+    {
+      "url": "https://youtube.com/shorts/6dstCxayctM",
+      "kind": "short",
+      "audioLanguages": [
+        "en"
+      ],
+      "captionLanguages": [
+        "en"
+      ],
+      "captionType": "burned-in",
+      "relatedVideo": "https://youtu.be/vp2-Mvv5JCo",
+      "title": "This entire Expedition 33 fan game fits in a 13 KiB ZIP #Shorts",
+      "published": "2026-12-04",
+      "publicPageVerified": true,
+      "publishedTimestamp": "2026-12-04T03:59:54-08:00"
+    }
+  ],
+  "videoVerification": {
+    "datesAndTitles": "Verified from public YouTube page metadata",
+    "languagesAndRelatedVideos": "Verified by the authorized video publication workflow",
+    "publicationOfBlogDraftAuthorized": false
+  }
 }
