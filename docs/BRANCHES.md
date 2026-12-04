@@ -11,6 +11,7 @@ Snapshot: 2026-12-04, from local branches and remote-tracking refs known in this
 | `codex/crc-intel8080-blog-draft` | Local unpublished long-form draft about Intel 8080 CRC optimization and error detection, with three diagrams and a local preview; publication requires review and explicit approval. |
 | `codex/expedition33-post` | Retained branch for the Expedition 33 Spectrum post update. Its current tip is reachable from `main` in this snapshot. |
 | `codex/power-amp-three-transistors` | Retained branch for the three-transistor amplifier post. Its current tip is reachable from `main` in this snapshot. |
+| `codex/tag-filter` | Active local work on common tags and filtering journal entries, isolated in `.worktree/tag-filter`; no publication is authorized for this feature yet. |
 | `codex/zx-emulator-note` | Retained branch for the online Spectrum emulator post update. Its current tip is reachable from `main` in this snapshot. |
 
 ## Remote-tracking branches
@@ -20,4 +21,4 @@ Snapshot: 2026-12-04, from local branches and remote-tracking refs known in this
 | `origin/main` | Locally recorded GitHub Pages integration branch. |
 | `origin/HEAD` | Symbolic remote-tracking default-branch reference pointing to `origin/main`; not an independent branch. |
 
-The CRC article branch holds local draft work, separate from the short daily-post format. Names alone are not evidence that a branch was merged or published.
+The tag-filter branch is active local work. The CRC article branch retains its local draft snapshot, separate from the short daily-post format. Names alone are not evidence that a branch was merged or published.
