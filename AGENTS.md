@@ -26,6 +26,7 @@
 
 - When project evidence supports it, mention concrete progress such as firmware size reductions, saved bytes, execution time, or memory use.
 - Prefer measured before/after values and name the relevant profile or test conditions. Distinguish emulator results, hardware results, and experimental prototypes.
-- Keep each daily post within ten sentences. Store posts in `content/posts/YYYY-MM-DD-short-name.md`.
+- Keep each daily post within ten sentences. Long-form posts use `format: article` and may exceed this limit; add a standalone `<!-- more -->` after the introduction to choose the cut explicitly. Longer entries also receive an automatic excerpt when no marker is present.
+- Store posts in `content/posts/YYYY-MM-DD-short-name.md`, or in `content/posts/YYYY-MM-DD-short-name/index.md` with illustrations under its `images/` directory. Unapproved articles may remain in dated folders under `drafts/`, with `draft: true`; include them only in an explicit local draft preview.
 - Link a YouTube video in a daily post only when that video was published on that post's date. Verify the publication date and record it as `published: 'YYYY-MM-DD'` in the video's metadata.
 - Do not repeat the same video across daily posts. If no video was published that day, omit video links. Project pages may keep relevant videos independently of their publication dates.

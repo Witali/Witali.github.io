@@ -14,7 +14,7 @@ export function assertPublicSources(content, approvedRepositories, label = 'cont
   }
 }
 
-export async function verifyPublicSources(root) {
+export async function verifyPublicSources(root, { includeDrafts = false } = {}) {
   const registry = JSON.parse(await readFile(path.join(root, 'content/public-sources.json'), 'utf8'));
   async function inspect(directory) {
     for (const entry of await readdir(directory, { withFileTypes: true })) {
@@ -26,6 +26,7 @@ export async function verifyPublicSources(root) {
     }
   }
   await inspect(path.join(root, 'content'));
+  if (includeDrafts) await inspect(path.join(root, 'drafts'));
   assertPublicSources(await readFile(path.join(root, 'scripts/build.mjs'), 'utf8'), registry.repositories, 'site template', registry.bitbucketRepositories ?? []);
   return registry;
 }

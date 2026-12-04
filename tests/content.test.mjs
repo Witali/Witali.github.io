@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { loadPosts, localDay, parsePost } from '../scripts/content.mjs';
@@ -22,6 +22,67 @@ test('orders posts newest first and hides future days in Budapest', async () => 
 test('enforces the ten sentence limit', () => {
   assert.equal(parsePost(source('2026-10-25', 'Готово. '.repeat(10)), '2026-10-25-entry.md').sentences, 10);
   assert.throws(() => parsePost(source('2026-10-25', 'Готово. '.repeat(11)), '2026-10-25-entry.md'), /1–10 sentences/);
+});
+
+test('articles may be long and explicit cuts preserve references without exposing the continuation', () => {
+  const body = 'Вступление со [ссылкой][project].\n\n<!-- more -->\n\n## Продолжение\n\n' +
+    'Подробности. '.repeat(20) + '\n\n[project]: https://example.com/project';
+  const article = source('2026-10-25', body).replace('tags: [AVR]', 'tags: [AVR]\nformat: article');
+  const post = parsePost(article, '2026-10-25-entry.md');
+  assert.equal(post.format, 'article');
+  assert.equal(post.hasMore, true);
+  assert.equal(post.path, '/posts/2026-10-25-entry.html');
+  assert.match(post.excerptHtml, /href="https:\/\/example.com\/project"/);
+  assert.doesNotMatch(post.excerptHtml, /Продолжение|Подробности|more/);
+  assert.match(post.html, /<h2>Продолжение<\/h2>/);
+  assert.doesNotMatch(post.html, /&lt;!-- more --&gt;/);
+  assert.throws(() => parsePost(article.replace('format: article', 'format: unknown'), '2026-10-25-entry.md'), /format must/);
+});
+
+test('cuts must be single top-level paragraphs and never come from code examples', () => {
+  const parse = body => parsePost(source('2026-10-25', body), '2026-10-25-entry.md');
+  assert.throws(() => parse('Начало.\n\n<!-- more -->\n\nСередина.\n\n<!-- more -->\n\nКонец.'), /only one/);
+  assert.throws(() => parse('<!-- more -->\n\nКонец.'), /introduction and a continuation/);
+  assert.throws(() => parse('Начало.\n\n<!-- more -->'), /introduction and a continuation/);
+  const example = parse('Пример.\n\n```markdown\n<!-- more -->\n```\n\nКонец.');
+  assert.equal(example.hasMore, false);
+  assert.match(example.html, /<pre><code[^>]*>&lt;!-- more --&gt;/);
+  assert.equal(parse('Короткая запись.').hasMore, false);
+  assert.throws(() => parse('Начало.\n\n<!-- more -->\n\n' + 'Далее. '.repeat(11)), /daily posts/);
+});
+
+test('automatic excerpts keep whole Markdown blocks and stop before another section', () => {
+  const body = `Вступление ${'слово '.repeat(80)}.\n\nВторой абзац.\n\n## Подробности\n\n${'Длинное продолжение '.repeat(60)}.`;
+  const post = parsePost(source('2026-10-25', body), '2026-10-25-entry.md');
+  assert.equal(post.hasMore, true);
+  assert.match(post.excerptHtml, /Второй абзац/);
+  assert.doesNotMatch(post.excerptHtml, /Подробности|Длинное продолжение/);
+  assert.match(post.html, /Длинное продолжение/);
+  assert.equal((post.excerptHtml.match(/<p>/g) ?? []).length, (post.excerptHtml.match(/<\/p>/g) ?? []).length);
+});
+
+test('folder articles resolve images while drafts stay opt-in and cannot masquerade as published posts', async () => {
+  const directory = await mkdtemp(path.join(os.tmpdir(), 'blog-folder-posts-'));
+  const published = path.join(directory, 'posts');
+  const drafts = path.join(directory, 'drafts');
+  try {
+    await mkdir(published);
+    await mkdir(path.join(drafts, '2026-10-25-entry'), { recursive: true });
+    const draft = source('2026-10-25', 'Вступление.\n\n<!-- more -->\n\n[![Схема](images/diagram.svg)](images/diagram.svg)\n\nПодробности.')
+      .replace('tags: [AVR]', 'tags: [AVR]\nformat: article\ndraft: true');
+    const draftFile = path.join(drafts, '2026-10-25-entry/index.md');
+    await writeFile(draftFile, draft);
+    const options = { now: new Date('2026-10-26T12:00:00Z'), draftDirectory: drafts };
+    assert.deepEqual(await loadPosts(published, options), []);
+    const [post] = await loadPosts(published, { ...options, includeDrafts: true });
+    assert.equal(post.draft, true);
+    assert.equal(post.mediaDirectory, path.join(drafts, '2026-10-25-entry/images'));
+    assert.match(post.html, /src="\/assets\/posts\/2026-10-25-entry\/images\/diagram.svg"/);
+    assert.match(post.html, /href="\/assets\/posts\/2026-10-25-entry\/images\/diagram.svg"/);
+    await writeFile(draftFile, draft.replace('draft: true', 'draft: false'));
+    await assert.rejects(loadPosts(published, { ...options, includeDrafts: true }), /must retain draft: true/);
+    assert.throws(() => parsePost(draft.replaceAll('images/diagram.svg', 'images/../../outside.svg'), '2026-10-25-entry.md', { mediaPath: '/assets/post/' }), /safe images/);
+  } finally { await rm(directory, { recursive: true, force: true }); }
 });
 
 test('drafts stay out of normal builds and require an explicit preview option', async () => {

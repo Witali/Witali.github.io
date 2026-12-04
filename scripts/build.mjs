@@ -1,4 +1,4 @@
-import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
@@ -7,11 +7,12 @@ import { verifyPublicSources } from './privacy.mjs';
 import { analyticsId, analyticsScript, analyticsConsent } from './analytics.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-await verifyPublicSources(root);
+const includeDrafts = process.env.INCLUDE_DRAFTS === '1';
+await verifyPublicSources(root, { includeDrafts });
 const config = JSON.parse(await readFile(path.join(root, 'site.config.json'), 'utf8'));
 const posts = await loadPosts(path.join(root, 'content/posts'), {
   timeZone: config.timeZone,
-  includeDrafts: process.env.INCLUDE_DRAFTS === '1',
+  includeDrafts, draftDirectory: path.join(root, 'drafts'),
 });
 const intro = matter(await readFile(path.join(root, 'content/intro.md'), 'utf8'));
 const projects = await loadProjects(path.join(root, 'content/projects'));
@@ -20,6 +21,7 @@ if (basePath && !/^\/[a-zA-Z0-9_/-]+$/.test(basePath)) throw new Error('SITE_BAS
 const asset = (file) => `${basePath}/assets/${file}`;
 const normalizeLink = (url) => url.replace(/\/$/, '');
 const projectIcons = new Map(projects.flatMap((project) => project.icon ? project.links.map((link) => [normalizeLink(link.url), project.icon]) : []));
+const iconFilenames = new Set([...projectIcons.values()].map((file) => path.posix.basename(file)));
 const linkIcon = (url) => projectIcons.has(normalizeLink(url)) ? `<img class="project-link-icon" src="${e(asset(projectIcons.get(normalizeLink(url))))}" width="18" height="18" alt="" loading="lazy">` : '';
 const siteUrl = `${(process.env.SITE_ORIGIN || config.url).replace(/\/$/, '')}${basePath}/`;
 const measurementId = analyticsId(process.env.GA4_MEASUREMENT_ID);
@@ -27,16 +29,29 @@ const dateLabel = (date, options) => new Intl.DateTimeFormat('ru', { timeZone: '
 const monthLabel = (date) => dateLabel(date, { month: 'long', year: 'numeric' }).replace(' г.', '');
 const codeIcon = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5M14 4l-4 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const videoLinks = (videos) => videos.length ? `<div class="video-links">${videos.map((video) => `<a class="video-link" href="${e(video.url)}"><span class="play-icon" aria-hidden="true">▶</span><span>${e(video.label)}</span><span aria-hidden="true">↗</span></a>`).join('')}</div>` : '';
+const postHref = (post) => `${basePath}${post.path}`;
+const postUrl = (post) => new URL(post.path.slice(1), siteUrl).href;
+const postMarkup = (html) => html.replaceAll('src="/assets/', `src="${basePath}/assets/`)
+  .replaceAll('href="/assets/', `href="${basePath}/assets/`)
+  .replace(/<img src="([^"]+)"([^>]*)>/g, (tag, src, attributes) =>
+    src.startsWith(`${basePath}/assets/`) && iconFilenames.has(path.posix.basename(src)) ?
+      `<img class="project-link-icon" src="${src}"${attributes}>` : tag);
+const feedMarkup = (post) => postMarkup(post.hasMore ? post.excerptHtml : post.html)
+  .replace(/\b(src|href)="([^"]+)"/g, (attribute, name, url) => url.startsWith(`${basePath}/assets/`) ?
+    `${name}="${siteUrl}assets/${url.slice(`${basePath}/assets/`.length)}"` : attribute) +
+  (post.hasMore ? `<p><a href="${e(postUrl(post))}">Читать дальше →</a></p>` : '');
 
-function renderPost(post, index) {
-  const month = index > 0 && posts[index - 1].date.slice(0, 7) !== post.date.slice(0, 7) ? `<p class="month-label month-break">${monthLabel(post.date)}</p>` : '';
-  const postHtml = post.html.replaceAll('src="/assets/', `src="${basePath}/assets/`);
+function renderPost(post, index, { full = false } = {}) {
+  const month = !full && index > 0 && posts[index - 1].date.slice(0, 7) !== post.date.slice(0, 7) ? `<p class="month-label month-break">${monthLabel(post.date)}</p>` : '';
+  const truncated = !full && post.hasMore;
+  const postHtml = postMarkup(truncated ? post.excerptHtml : post.html);
   const tags = post.tags.map((tag) => `<span class="tag">${e(tag)}</span>`).join('');
   const sources = post.sources.length ? `<div class="sources"><span>Проекты в записи</span>${post.sources.map((source) => `<a href="${e(source.url)}">${linkIcon(source.url)}${e(source.label)} <span aria-hidden="true">↗</span></a>`).join('')}</div>` : '';
-  return `${month}<article class="entry" id="${post.id}" data-tags="${e(post.tags.join('|'))}">
+  const heading = full ? `<h1>${e(post.title)}</h1>` : `<h3><a href="${postHref(post)}">${e(post.title)}</a></h3>`;
+  return `${month}<article class="entry${full ? ' entry-full' : ''}" id="${post.id}" data-tags="${e(post.tags.join('|'))}">
     <div class="entry-date"><time datetime="${post.date}" aria-label="${e(dateLabel(post.date, { day: 'numeric', month: 'long', year: 'numeric' }))}"><span class="day">${dateLabel(post.date, { day: '2-digit' })}</span><span>${dateLabel(post.date, { month: 'short' }).replace('.', '')}</span></time><span class="weekday">${dateLabel(post.date, { weekday: 'short' })}</span></div>
     <div class="entry-content"><div class="entry-meta">${tags}${post.draft ? '<span class="latest">Черновик · не опубликован</span>' : index === 0 ? '<span class="latest">Свежая запись</span>' : ''}</div>
-    <h3><a href="${basePath}/archive.html#${post.id}">${e(post.title)}</a></h3><div class="prose">${postHtml}</div>${videoLinks(post.videos)}${sources}</div>
+    ${heading}<div class="prose">${postHtml}</div>${truncated ? `<a class="read-more" href="${postHref(post)}" aria-label="${e(`Читать дальше: ${post.title}`)}">Читать дальше <span aria-hidden="true">→</span></a>` : `${videoLinks(post.videos)}${sources}`}</div>
   </article>`;
 }
 
@@ -52,31 +67,34 @@ function renderProjects() {
   return `<section class="project-section" id="projects" aria-labelledby="projects-title"><div class="journal-heading"><div><p class="eyebrow">Публичные репозитории и разработки</p><h1 id="projects-title">Мои проекты<span class="heading-dot">.</span></h1></div><span class="project-total">${count} ${noun}</span></div><p class="section-description">Мои публичные проекты: маленькие процессоры, музыка, эмуляторы, аналоговое железо и веб-приложения.</p><div class="project-grid">${current.map(renderProject).join('\n')}</div>${bitbucket.length ? `<h2 class="project-group-title" id="bitbucket-projects">Ещё проекты на Bitbucket</h2><div class="project-grid">${bitbucket.map((project, index) => renderProject(project, current.length + index)).join('\n')}</div>` : ''}</section>`;
 }
 
-function renderPage(view = 'home') {
+function renderPage(view = 'home', post) {
 const archive = view === 'archive';
 const projectsOnly = view === 'projects';
 const privacyOnly = view === 'privacy';
-const compact = projectsOnly || privacyOnly;
-const pageUrl = compact ? `${siteUrl}${view}.html` : archive ? `${siteUrl}archive.html` : siteUrl;
-const title = projectsOnly ? `${config.title} — проекты` : privacyOnly ? `${config.title} — конфиденциальность` : `${config.title} — дневник разработки`;
+const postOnly = view === 'post';
+const compact = projectsOnly || privacyOnly || postOnly;
+const pageUrl = postOnly ? postUrl(post) : compact ? `${siteUrl}${view}.html` : archive ? `${siteUrl}archive.html` : siteUrl;
+const title = postOnly ? `${post.title} — ${config.title}` : projectsOnly ? `${config.title} — проекты` : privacyOnly ? `${config.title} — конфиденциальность` : `${config.title} — дневник разработки`;
+const description = postOnly ? post.description || post.excerptText.replace(/\s+/g, ' ').slice(0, 200) : config.description;
 return `<!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${e(title)}</title>
-<meta name="description" content="${e(config.description)}"><meta name="theme-color" content="#f8f7f3">
+<meta name="description" content="${e(description)}"><meta name="theme-color" content="#f8f7f3">
+${postOnly && post.draft ? '<meta name="robots" content="noindex,nofollow">' : ''}
 <link rel="canonical" href="${e(pageUrl)}"><link rel="icon" href="${asset('favicon.svg')}" type="image/svg+xml">
 <link rel="alternate" type="application/atom+xml" title="${e(config.title)}" href="${basePath}/feed.xml">
-<meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(config.description)}">
-<meta property="og:type" content="website"><meta property="og:locale" content="ru_RU"><meta property="og:url" content="${e(pageUrl)}">
+<meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}">
+<meta property="og:type" content="${postOnly ? 'article' : 'website'}"><meta property="og:locale" content="ru_RU"><meta property="og:url" content="${e(pageUrl)}">
 <meta property="og:image" content="${e(new URL(asset('workbench-zx-spectrum.png'), siteUrl).href)}">
 <link rel="stylesheet" href="${asset('styles.css')}">${compact ? '' : `<script src="${asset('journal.js')}" defer></script>`}
 ${analyticsScript(measurementId, basePath, siteUrl)}
 </head><body id="top">
-<a class="skip-link" href="${privacyOnly ? '#privacy' : projectsOnly ? '#projects' : '#journal'}">${privacyOnly ? 'К тексту' : projectsOnly ? 'К проектам' : 'К записям'}</a>
+<a class="skip-link" href="${postOnly ? `#${post.id}` : privacyOnly ? '#privacy' : projectsOnly ? '#projects' : '#journal'}">${postOnly ? 'К статье' : privacyOnly ? 'К тексту' : projectsOnly ? 'К проектам' : 'К записям'}</a>
 <header class="site-header wrap"><a class="brand" href="${compact ? `${basePath}/` : '#top'}"><span class="brand-icon">${codeIcon}</span>${e(config.title)}<span class="brand-dot">.</span></a>
 <nav aria-label="Основная навигация"><a${compact ? '' : ' class="current"'} href="${compact ? `${basePath}/#journal` : '#journal'}">Дневник</a><a${projectsOnly ? ' class="current" aria-current="page"' : ''} href="${basePath}/projects.html">Проекты</a><a href="${compact ? `${basePath}/#about` : '#about'}">Об авторе</a><a class="github-link" href="${e(config.github)}">GitHub <span aria-hidden="true">↗</span></a></nav></header>
-<main class="wrap${compact ? ' projects-page' : ''}">
-${privacyOnly ? `<section class="privacy-page prose" id="privacy"><p class="eyebrow">О данных посетителей</p><h1>Конфиденциальность</h1>
+<main class="wrap${postOnly ? ' post-page' : compact ? ' projects-page' : ''}">
+${postOnly ? `<a class="back-to-journal" href="${basePath}/archive.html#${post.id}">← Все записи</a>${renderPost(post, posts.indexOf(post), { full: true })}` : privacyOnly ? `<section class="privacy-page prose" id="privacy"><p class="eyebrow">О данных посетителей</p><h1>Конфиденциальность</h1>
 <p>Google Analytics 4 помогает понять, какие страницы блога читают и как используют сайт.</p>
 <h2>Ваш выбор</h2><p>Google Analytics загружается только после нажатия «Разрешить». Если вы отклоните сбор статистики, код Google Analytics не загружается. Изменить выбор можно кнопкой «Настройки аналитики» внизу страницы.</p>
 <h2>Что попадает в статистику</h2><p>Посещения страниц, действия на сайте и технические сведения о браузере и устройстве обрабатываются Google. В адресе страницы, передаваемом счётчику, убраны параметры запроса и фрагмент после #; для источника перехода передаётся только адрес сайта. Рекламная персонализация и Google Signals отключены.</p>
@@ -103,15 +121,31 @@ ${analyticsConsent(measurementId, basePath)}
 }
 
 const feed = `<?xml version="1.0" encoding="utf-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom"><title>${e(config.title)}</title><subtitle>${e(config.description)}</subtitle><id>${e(siteUrl)}</id><link href="${e(siteUrl)}"/><link href="${e(siteUrl)}feed.xml" rel="self"/><updated>${posts[0]?.date ?? '2026-10-25'}T12:00:00Z</updated><author><name>${e(config.author)}</name></author>${posts.map((post) => `<entry><title>${e(post.title)}</title><id>${e(siteUrl)}archive.html#${post.id}</id><link href="${e(siteUrl)}archive.html#${post.id}"/><updated>${post.date}T12:00:00Z</updated><content type="html">${e(post.html)}</content></entry>`).join('')}</feed>`;
+<feed xmlns="http://www.w3.org/2005/Atom"><title>${e(config.title)}</title><subtitle>${e(config.description)}</subtitle><id>${e(siteUrl)}</id><link href="${e(siteUrl)}"/><link href="${e(siteUrl)}feed.xml" rel="self"/><updated>${posts[0]?.date ?? '2026-10-25'}T12:00:00Z</updated><author><name>${e(config.author)}</name></author>${posts.map((post) => `<entry><title>${e(post.title)}</title><id>${e(siteUrl)}archive.html#${post.id}</id><link href="${e(postUrl(post))}"/><updated>${post.date}T12:00:00Z</updated><content type="html">${e(feedMarkup(post))}</content></entry>`).join('')}</feed>`;
 
 const output = path.join(root, 'dist');
+// Only the fixed generated directory may be cleared, including old draft pages/media.
+if (path.dirname(path.resolve(output)) !== path.resolve(root) || path.basename(output) !== 'dist') throw new Error('Unexpected build output');
+await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 await cp(path.join(root, 'assets'), path.join(output, 'assets'), { recursive: true });
 await writeFile(path.join(output, 'index.html'), renderPage());
 await writeFile(path.join(output, 'archive.html'), renderPage('archive'));
 await writeFile(path.join(output, 'projects.html'), renderPage('projects'));
 await writeFile(path.join(output, 'privacy.html'), renderPage('privacy'));
+await mkdir(path.join(output, 'posts'), { recursive: true });
+async function copyImages(from, to) {
+  await mkdir(to, { recursive: true });
+  for (const entry of await readdir(from, { withFileTypes: true })) {
+    if (entry.isDirectory()) await copyImages(path.join(from, entry.name), path.join(to, entry.name));
+    else if (entry.isFile() && /\.(?:svg|png|jpe?g|webp|gif|avif)$/i.test(entry.name)) await cp(path.join(from, entry.name), path.join(to, entry.name));
+    else throw new Error('Post images/ may contain only image files and directories');
+  }
+}
+for (const post of posts) {
+  await writeFile(path.join(output, post.path), renderPage('post', post));
+  if (post.mediaDirectory) await copyImages(post.mediaDirectory, path.join(output, 'assets/posts', post.filename.replace(/\.md$/, ''), 'images'));
+}
 await mkdir(path.join(output, 'entries'), { recursive: true });
 for (let start = 3; start < posts.length; start += 3) {
   const page = start / 3 + 1;

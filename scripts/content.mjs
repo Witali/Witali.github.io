@@ -36,15 +36,43 @@ function links(value, filename, { youtube = false } = {}) {
   return value;
 }
 
-function plainText(source) {
-  const tokens = markdown.parse(source, {});
+function plainText(tokens) {
   return tokens.filter((token) => token.type === 'inline').map((token) =>
     (token.children ?? []).map((child) => child.type === 'softbreak' ? ' ' :
       ['text', 'code_inline'].includes(child.type) ? child.content : '').join('')
   ).join(' ');
 }
 
-export function parsePost(source, filename) {
+function blocks(tokens) {
+  const result = [];
+  for (let start = 0; start < tokens.length;) {
+    let end = start + 1;
+    if (tokens[start].nesting === 1) {
+      while (end < tokens.length && !(tokens[end].nesting === -1 && tokens[end].level === tokens[start].level)) end++;
+      end++;
+    }
+    result.push(tokens.slice(start, end));
+    start = end;
+  }
+  return result;
+}
+
+function automaticExcerpt(tokens) {
+  const groups = blocks(tokens);
+  if (plainText(tokens).length <= 1100 && groups.length <= 8) return tokens;
+  const excerpt = [];
+  let paragraphs = 0;
+  for (const group of groups) {
+    if (paragraphs && (group[0].type === 'heading_open' || group[0].type === 'hr' ||
+      plainText([...excerpt, ...group]).length > 900)) break;
+    excerpt.push(...group);
+    if (group[0].type === 'paragraph_open' && plainText(group).trim()) paragraphs++;
+    if (paragraphs === 2) break;
+  }
+  return excerpt.length < tokens.length ? excerpt : tokens;
+}
+
+export function parsePost(source, filename, { mediaPath } = {}) {
   const { data, content } = matter(source);
   const match = /^(\d{4}-\d{2}-\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$/.exec(filename);
   if (!match) throw new Error(`Invalid post filename: ${filename}`);
@@ -60,18 +88,54 @@ export function parsePost(source, filename) {
   if (data.draft != null && typeof data.draft !== 'boolean') {
     throw new Error(`${filename}: draft must be true or false`);
   }
-  const text = plainText(content);
+  const format = data.format ?? 'daily';
+  if (!['daily', 'article'].includes(format)) throw new Error(`${filename}: format must be daily or article`);
+  if (data.description != null && typeof data.description !== 'string') throw new Error(`${filename}: description must be a string`);
+  const environment = {};
+  let tokens = markdown.parse(content, environment);
+  const cuts = tokens.flatMap((token, index) => token.type === 'paragraph_open' && token.level === 0 &&
+    tokens[index + 1]?.type === 'inline' && /^<!--\s*more\s*-->$/i.test(tokens[index + 1].content.trim()) ? [index] : []);
+  if (cuts.length > 1) throw new Error(`${filename}: use only one <!-- more --> marker`);
+  let excerptTokens;
+  if (cuts.length) {
+    const cut = cuts[0];
+    excerptTokens = tokens.slice(0, cut);
+    const rest = tokens.slice(cut + 3);
+    if (!plainText(excerptTokens).trim() || !rest.length) throw new Error(`${filename}: the cut needs an introduction and a continuation`);
+    tokens = [...excerptTokens, ...rest];
+  } else excerptTokens = automaticExcerpt(tokens);
+  let localImages = false;
+  function rewriteMedia(items) {
+    for (const token of items) {
+      for (const attribute of ['src', 'href']) {
+        const value = token.attrGet(attribute);
+        if (!value?.startsWith('images/')) continue;
+        if (!mediaPath || !/^images\/(?:[\p{L}\p{N}_-]+\/)*[\p{L}\p{N}_.-]+\.(?:svg|png|jpe?g|webp|gif|avif)$/iu.test(value)) {
+          throw new Error(`${filename}: local images need a post folder and a safe images/ path`);
+        }
+        token.attrSet(attribute, `${mediaPath}${value}`);
+        localImages = true;
+      }
+      if (token.children) rewriteMedia(token.children);
+    }
+  }
+  rewriteMedia(tokens);
+  const text = plainText(tokens);
   const sentences = [...new Intl.Segmenter('ru', { granularity: 'sentence' }).segment(text)]
     .filter((item) => item.segment.trim()).length;
-  if (!text.trim() || sentences > 10) throw new Error(`${filename}: use 1–10 sentences (found ${sentences})`);
+  if (!text.trim() || (format === 'daily' && sentences > 10)) throw new Error(`${filename}: use 1–10 sentences for daily posts (found ${sentences}); use format: article for a long article`);
   const videos = links(data.videos, filename, { youtube: true });
   for (const video of videos) {
     if (video.published !== date) throw new Error(`${filename}: video publication date must match the post date`);
   }
   return {
-    title: data.title.trim(), date, draft: data.draft === true, tags: [...new Set(data.tags)], sources: links(data.sources, filename),
+    title: data.title.trim(), date, draft: data.draft === true, format, description: data.description?.trim(),
+    tags: [...new Set(data.tags)], sources: links(data.sources, filename),
     videos,
-    id: `post-${match[1]}-${match[2]}`, filename, text, sentences, html: markdown.render(content),
+    id: `post-${match[1]}-${match[2]}`, path: `/posts/${match[1]}-${match[2]}.html`, filename, text, sentences, localImages,
+    excerptText: plainText(excerptTokens), hasMore: excerptTokens.length < tokens.length,
+    html: markdown.renderer.render(tokens, markdown.options, environment),
+    excerptHtml: markdown.renderer.render(excerptTokens, markdown.options, environment),
   };
 }
 
@@ -87,10 +151,28 @@ export async function loadProjects(directory) {
   return projects.sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
 }
 
-export async function loadPosts(directory, { now = new Date(), timeZone, includeDrafts = false } = {}) {
+export async function loadPosts(directory, { now = new Date(), timeZone, includeDrafts = false, draftDirectory } = {}) {
   const today = localDay(now, timeZone);
-  const files = (await readdir(directory)).filter((file) => file.endsWith('.md'));
-  const posts = await Promise.all(files.map(async (file) => parsePost(await readFile(path.join(directory, file), 'utf8'), file)));
+  async function readPosts(from) {
+    const entries = await readdir(from, { withFileTypes: true });
+    return Promise.all(entries.filter((entry) => entry.isFile() && entry.name.endsWith('.md') ||
+      entry.isDirectory() && /^\d{4}-\d{2}-\d{2}-[a-z0-9-]+$/.test(entry.name)).map(async (entry) => {
+      const folder = entry.isDirectory();
+      const filename = folder ? `${entry.name}.md` : entry.name;
+      const source = path.join(from, entry.name, ...(folder ? ['index.md'] : []));
+      const post = parsePost(await readFile(source, 'utf8'), filename, {
+        mediaPath: folder ? `/assets/posts/${entry.name}/` : undefined,
+      });
+      return { ...post, mediaDirectory: post.localImages ? path.join(from, entry.name, 'images') : undefined };
+    }));
+  }
+  const posts = await readPosts(directory);
+  if (includeDrafts && draftDirectory) {
+    const drafts = await readPosts(draftDirectory);
+    if (drafts.some((post) => !post.draft)) throw new Error('Posts in drafts/ must retain draft: true');
+    posts.push(...drafts);
+  }
+  if (new Set(posts.map((post) => post.id)).size !== posts.length) throw new Error('Duplicate post filename');
   const linkedVideos = new Set();
   for (const post of posts) {
     for (const video of post.videos) {
