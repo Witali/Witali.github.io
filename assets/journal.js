@@ -1,9 +1,17 @@
 const entries = document.querySelector('#entries');
 const button = document.querySelector('#load-more');
 const status = document.querySelector('#load-status');
+const filters = document.querySelector('#topic-filter');
+const filterStatus = document.querySelector('#filter-status');
+const month = document.querySelector('#feed-month');
+const count = document.querySelector('#post-count');
 let nextPage = entries?.dataset.nextPage;
 let pending = null;
 let observer;
+let feedVersion = 0;
+let switching = false;
+let selectedTopic = '';
+const feedStates = new Map();
 const postBodies = new WeakMap();
 
 function preparePostControls() {
@@ -70,48 +78,119 @@ entries?.addEventListener('keydown', (event) => {
 });
 preparePostControls();
 
+function updatePaging(observe = true) {
+  if (!button) return;
+  button.hidden = !nextPage;
+  button.disabled = switching;
+  document.querySelector('.feed-end').hidden = Boolean(nextPage) || switching;
+  observer?.disconnect();
+  if (observe && nextPage && !switching) observer?.observe(button);
+}
+
+function validatePage(page) {
+  if (typeof page.html !== 'string' || (page.nextPage !== null && typeof page.nextPage !== 'string')) {
+    throw new Error('Unexpected feed page');
+  }
+  return page;
+}
+
+function snapshot() {
+  return { nodes: [...entries.childNodes], nextPage, month: month.textContent };
+}
+
+async function selectTopic(control) {
+  const topic = control.dataset.topic;
+  if (topic === selectedTopic && !switching) {
+    filterStatus.textContent = '';
+    return;
+  }
+  const version = ++feedVersion;
+  const cached = topic === selectedTopic ? snapshot() : feedStates.get(topic);
+  switching = true;
+  entries.setAttribute('aria-busy', 'true');
+  filterStatus.textContent = 'Загружаем тему…';
+  status.textContent = '';
+  updatePaging();
+  try {
+    let page;
+    if (!cached) {
+      const response = await fetch(control.dataset.topicPage);
+      if (!response.ok) throw new Error('Could not load topic');
+      page = validatePage(await response.json());
+      if (typeof page.month !== 'string') throw new Error('Unexpected topic month');
+    }
+    if (version !== feedVersion) return;
+    feedStates.set(selectedTopic, snapshot());
+    if (cached) entries.replaceChildren(...cached.nodes);
+    else entries.innerHTML = page.html;
+    nextPage = (cached ?? page).nextPage;
+    month.textContent = (cached ?? page).month;
+    selectedTopic = topic;
+    filters.querySelectorAll('[data-topic]').forEach((item) => {
+      const selected = item === control;
+      item.setAttribute('aria-pressed', String(selected));
+      item.classList.toggle('active', selected);
+    });
+    count.textContent = topic ? `${control.dataset.topicLabel} · Записей: ${control.dataset.topicCount}` : `Всего записей: ${control.dataset.topicCount}`;
+    filterStatus.textContent = '';
+    preparePostControls();
+  } catch {
+    if (version === feedVersion) filterStatus.textContent = 'Не удалось загрузить тему. Выберите её ещё раз или откройте архив.';
+  } finally {
+    if (version === feedVersion) {
+      switching = false;
+      entries.removeAttribute('aria-busy');
+      updatePaging(!filterStatus.textContent);
+    }
+  }
+}
+
+if (filters && entries) {
+  filters.hidden = false;
+  filters.addEventListener('click', (event) => {
+    const control = event.target.closest('button[data-topic]');
+    if (control) return selectTopic(control);
+  });
+}
+
 async function loadMore() {
-  if (!nextPage) return;
-  if (pending) return pending;
-  pending = (async () => {
+  if (!nextPage || switching) return;
+  if (pending?.version === feedVersion) return pending.promise;
+  const job = { version: feedVersion };
+  pending = job;
+  job.promise = (async () => {
     button.disabled = true;
     status.textContent = 'Загружаем записи…';
     try {
       const response = await fetch(nextPage);
       if (!response.ok) throw new Error('Could not load posts');
-      const page = await response.json();
+      const page = validatePage(await response.json());
+      if (job.version !== feedVersion) return;
       // HTML is generated from the same trusted Markdown files as the homepage.
       entries.insertAdjacentHTML('beforeend', page.html);
       preparePostControls();
       nextPage = page.nextPage;
       status.textContent = '';
-      if (!nextPage) {
-        button.hidden = true;
-        observer?.disconnect();
-        document.querySelector('.feed-end').hidden = false;
-      } else if (observer) {
-        // Re-observe so a short batch can fill a viewport that is still near the end.
-        observer.unobserve(button);
-        observer.observe(button);
-      }
+      // Re-observe so a short batch can fill a viewport that is still near the end.
+      updatePaging();
     } catch {
+      if (job.version !== feedVersion) return;
       status.textContent = 'Не удалось загрузить записи. Попробуйте ещё раз или откройте архив.';
       observer?.disconnect();
     } finally {
-      button.disabled = false;
-      pending = null;
+      if (job.version === feedVersion) button.disabled = false;
+      if (pending === job) pending = null;
     }
   })();
-  return pending;
+  return job.promise;
 }
 
-if (button && nextPage) {
-  button.hidden = false;
+if (button) {
   button.addEventListener('click', loadMore);
   if ('IntersectionObserver' in window) {
     observer = new IntersectionObserver((items) => {
       if (items.some((item) => item.isIntersecting)) loadMore();
     }, { rootMargin: '200px' });
-    observer.observe(button);
   }
+  updatePaging();
 }

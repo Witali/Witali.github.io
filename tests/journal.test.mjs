@@ -5,13 +5,20 @@ import vm from 'node:vm';
 
 const source = await readFile(new URL('../assets/journal.js', import.meta.url), 'utf8');
 
-function journal(fetchResponse) {
+function journal(fetchResponse, { withFilters = false, archive = false } = {}) {
   const handlers = new Map();
-  const controls = [];
   const requests = [];
   const entries = {
-    dataset: { nextPage: '' },
-    querySelectorAll: () => controls,
+    dataset: { nextPage: withFilters && !archive ? '/blog/entries/2.json' : '' },
+    childNodes: [], attributes: new Map(),
+    setAttribute(key, value) { this.attributes.set(key, value); },
+    removeAttribute(key) { this.attributes.delete(key); },
+    querySelectorAll() { return this.childNodes.map(entry => entry.control); },
+    replaceChildren(...nodes) { this.childNodes = nodes; },
+    insertAdjacentHTML(position, html) {
+      for (const match of html.matchAll(/<article id="([^"]+)">/g)) appendPost(match[1]);
+    },
+    set innerHTML(html) { this.childNodes = []; this.insertAdjacentHTML('beforeend', html); },
     addEventListener: (type, handler) => handlers.set(type, handler),
   };
   let lastClick;
@@ -37,15 +44,50 @@ function journal(fetchResponse) {
       closest: selector => selector === '.entry' ? entry : control,
       click() { click(control); },
     };
-    controls.push(control);
+    entry.control = control;
+    entries.childNodes.push(entry);
     return { entry, control, body, footer, message };
   }
   const first = appendPost();
+  const pagerHandlers = new Map();
+  const filterHandlers = new Map();
+  const button = { hidden: true, disabled: false, addEventListener: (type, handler) => pagerHandlers.set(type, handler) };
+  const status = { textContent: '' };
+  const filterStatus = { textContent: '' };
+  const month = { textContent: 'декабрь 2026' };
+  const count = { textContent: 'Всего записей: 5' };
+  const end = { hidden: !archive };
+  const topicControls = ['', 'Z80', 'Intel 8080'].map((label, index) => {
+    const attributes = new Map([['aria-pressed', String(index === 0)]]);
+    const control = {
+      dataset: { topic: index ? String(index) : '', topicLabel: label || 'Все', topicCount: index ? '4' : '5', topicPage: `/blog/entries/topics/${index}/1.json` },
+      attributes,
+      setAttribute: (key, value) => attributes.set(key, value),
+      classList: { toggle() {} },
+      closest: selector => selector === 'button[data-topic]' ? control : null,
+    };
+    return control;
+  });
+  const filters = { hidden: true, querySelectorAll: () => topicControls, addEventListener: (type, handler) => filterHandlers.set(type, handler) };
+  const surfaces = { '#entries': entries, ...(withFilters ? {
+    '#topic-filter': filters, '#filter-status': filterStatus, '#feed-month': month,
+    '#post-count': count, '#load-more': button, '#load-status': status, '.feed-end': end,
+  } : {}) };
+  const observations = [];
   vm.runInNewContext(source, {
-    document: { querySelector: selector => selector === '#entries' ? entries : null },
+    document: { querySelector: selector => surfaces[selector] ?? null },
+    window: { IntersectionObserver: true },
+    IntersectionObserver: class {
+      constructor(callback) { this.callback = callback; observations.push(this); }
+      observe(target) { this.target = target; }
+      disconnect() { this.target = null; }
+    },
     fetch: async url => { requests.push(url); return fetchResponse ? fetchResponse(url) : { ok: true, json: async () => ({ id: 'post-example', html: '<p>Introduction.</p><h2>Continuation</h2>' }) }; },
   });
-  return { first, requests, appendPost, click, keydown(control, key) {
+  return { first, requests, appendPost, click, entries, button, status, filterStatus, month, count, end, filters, topicControls, observations,
+    selectTopic: index => filterHandlers.get('click')({ target: topicControls[index] }),
+    loadNext: () => pagerHandlers.get('click')(),
+    keydown(control, key) {
     const event = { target: control, key, prevented: false, preventDefault() { this.prevented = true; } };
     handlers.get('keydown')(event);
     return { event, done: lastClick };
@@ -73,6 +115,111 @@ test('expands and collapses in place, preserving the footer and caching the down
   assert.match(body.innerHTML, /Continuation/);
   assert.equal(page.requests.length, 1);
   assert.equal(footer.innerHTML, footerHtml);
+});
+
+const fragment = (...ids) => ids.map(id => `<article id="${id}"></article>`).join('');
+const response = (html, nextPage = null, month = 'январь 2022') => ({ ok: true, json: async () => ({ html, nextPage, month }) });
+const ids = page => page.entries.childNodes.map(entry => entry.id);
+
+test('filters older posts with their own lazy pages and restores loaded and expanded nodes on reset', async () => {
+  const page = journal(url => {
+    if (url === '/blog/entries/topics/1/1.json') return response(fragment('post-old-1', 'post-old-2', 'post-old-3'), '/blog/entries/topics/1/2.json');
+    if (url === '/blog/entries/topics/1/2.json') return response(fragment('post-old-4'));
+    if (url === '/blog/entries/2.json') return response(fragment('post-general-2'));
+    return { ok: true, json: async () => ({ id: 'post-old-1', html: '<p>Expanded older article.</p>' }) };
+  }, { withFilters: true });
+  assert.equal(page.filters.hidden, false);
+  assert.equal(page.button.hidden, false);
+  await page.loadNext();
+  const initialNodes = [...page.entries.childNodes];
+  await page.selectTopic(1);
+  assert.deepEqual(ids(page), ['post-old-1', 'post-old-2', 'post-old-3']);
+  assert.equal(page.month.textContent, 'январь 2022');
+  assert.equal(page.count.textContent, 'Z80 · Записей: 4');
+  assert.equal(page.topicControls[1].attributes.get('aria-pressed'), 'true');
+  assert.equal(page.topicControls[0].attributes.get('aria-pressed'), 'false');
+  assert.equal(page.observations[0].target, page.button);
+  const older = page.entries.childNodes[0];
+  assert.equal(older.control.getAttribute('role'), 'button');
+  await page.click(older.control).done;
+  await page.loadNext();
+  assert.deepEqual(ids(page), ['post-old-1', 'post-old-2', 'post-old-3', 'post-old-4']);
+  assert.equal(page.button.hidden, true);
+  assert.equal(page.end.hidden, false);
+  const requests = page.requests.length;
+  await page.selectTopic(0);
+  assert.deepEqual(page.entries.childNodes, initialNodes);
+  assert.equal(page.count.textContent, 'Всего записей: 5');
+  await page.selectTopic(1);
+  assert.equal(page.entries.childNodes[0], older);
+  assert.equal(older.control.getAttribute('aria-expanded'), 'true');
+  assert.equal(page.requests.length, requests);
+  await page.click(older.control).done;
+  assert.equal(older.querySelector('.prose').innerHTML, '<p>Introduction.</p>');
+});
+
+test('discards an in-flight general batch after selecting a topic', async () => {
+  let finishGeneral;
+  const waiting = new Promise(resolve => { finishGeneral = resolve; });
+  const page = journal(url => url === '/blog/entries/2.json' ? waiting : response(fragment('post-filtered')), { withFilters: true });
+  const loading = page.loadNext();
+  await page.selectTopic(1);
+  finishGeneral(response(fragment('post-unrelated')));
+  await loading;
+  assert.deepEqual(ids(page), ['post-filtered']);
+  assert.equal(page.button.hidden, true);
+  assert.equal(page.button.disabled, false);
+  assert.equal(page.entries.attributes.has('aria-busy'), false);
+});
+
+test('the latest topic wins when requests finish out of order', async () => {
+  let finishFirst;
+  const waiting = new Promise(resolve => { finishFirst = resolve; });
+  const page = journal(url => url.includes('/topics/1/') ? waiting : response(fragment('post-intel')), { withFilters: true });
+  const first = page.selectTopic(1);
+  await page.selectTopic(2);
+  finishFirst(response(fragment('post-z80')));
+  await first;
+  assert.deepEqual(ids(page), ['post-intel']);
+  assert.equal(page.topicControls[2].attributes.get('aria-pressed'), 'true');
+  assert.equal(page.filterStatus.textContent, '');
+  assert.equal(page.entries.attributes.has('aria-busy'), false);
+});
+
+test('failed topic and lazy requests preserve the current feed and allow retries', async () => {
+  let topicAttempts = 0;
+  let pageAttempts = 0;
+  const page = journal(url => {
+    if (url.includes('/topics/1/')) return ++topicAttempts === 1 ? { ok: false } : response(fragment('post-z80'), '/blog/entries/topics/1/2.json');
+    return ++pageAttempts === 1 ? { ok: false } : response(fragment('post-more'));
+  }, { withFilters: true });
+  await page.selectTopic(1);
+  assert.deepEqual(ids(page), ['post-example']);
+  assert.match(page.filterStatus.textContent, /Выберите её ещё раз/);
+  assert.equal(page.topicControls[0].attributes.get('aria-pressed'), 'true');
+  await page.selectTopic(1);
+  assert.deepEqual(ids(page), ['post-z80']);
+  // Use the general feed to exercise its manual lazy retry.
+  await page.selectTopic(0);
+  await page.loadNext();
+  assert.match(page.status.textContent, /Попробуйте ещё раз/);
+  assert.equal(page.button.disabled, false);
+  assert.equal(page.observations[0].target, null);
+  await page.loadNext();
+  assert.deepEqual(ids(page), ['post-example', 'post-more']);
+});
+
+test('archive reset restores its full original catalog after paged topic filtering', async () => {
+  const page = journal(() => response(fragment('post-filtered'), '/blog/entries/topics/1/2.json'), { withFilters: true, archive: true });
+  page.appendPost('post-archive-old');
+  const original = [...page.entries.childNodes];
+  assert.equal(page.button.hidden, true);
+  await page.selectTopic(1);
+  assert.equal(page.button.hidden, false);
+  await page.selectTopic(0);
+  assert.deepEqual(page.entries.childNodes, original);
+  assert.equal(page.button.hidden, true);
+  assert.equal(page.end.hidden, false);
 });
 
 test('keeps native modified-link navigation and supports Space and newly appended posts', async () => {

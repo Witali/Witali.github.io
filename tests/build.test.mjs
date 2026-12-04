@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {readFile,writeFile,access,mkdir,mkdtemp,cp,rm} from 'node:fs/promises';
+import {readFile,writeFile,access,mkdir,mkdtemp,cp,rm,readdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 
@@ -23,7 +23,7 @@ test('builds excerpt cards, standalone articles and stable feed IDs, then remove
   });
   try {
   await write('package.json', '{"type":"module"}');
-  for (const file of ['build.mjs', 'content.mjs', 'privacy.mjs', 'analytics.mjs']) {
+  for (const file of ['build.mjs', 'content.mjs', 'privacy.mjs', 'analytics.mjs', 'tags.mjs']) {
     await mkdir(path.join(fixture, 'scripts'), { recursive: true });
     await cp(path.join(root, 'scripts', file), path.join(fixture, 'scripts', file));
   }
@@ -33,10 +33,14 @@ test('builds excerpt cards, standalone articles and stable feed IDs, then remove
   await mkdir(path.join(fixture, 'content/projects'), { recursive: true });
   await write('assets/styles.css', 'body{margin:0}');
   for (let day = 1; day <= 4; day++) {
-    await write(`content/posts/2026-01-0${day}-entry.md`, `---\ntitle: Entry ${day}\ndate: '2026-01-0${day}'\ntags: [Test]\n---\nPublished entry ${day}.`);
+    await write(`content/posts/2026-01-0${day}-entry.md`, `---\ntitle: Entry ${day}\ndate: '2026-01-0${day}'\ntags: [Test, ${day <= 2 ? 'Z80' : 'Intel 8080'}]\n---\nPublished entry ${day}.`);
   }
+  await write('content/posts/2999-01-01-future.md', "---\ntitle: Future entry\ndate: '2999-01-01'\ntags: [Z80, Future]\n---\nFuture entry.");
   await write(`drafts/${slug}/index.md`, "---\ntitle: Test article\ndate: '2026-01-05'\nformat: article\ndraft: true\ntags: [Test]\nsources:\n  - label: Material\n    url: https://example.com/material\nvideos:\n  - label: Video\n    url: https://youtu.be/abcdefghijk\n    published: '2026-01-05'\n---\nIntroduction.\n\n<!-- more -->\n\n## Continuation\n\n" + 'Details. '.repeat(20) + '\n\n[![Diagram](images/diagram.svg)](images/diagram.svg)');
   await write(`drafts/${slug}/images/diagram.svg`, '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100"/></svg>');
+  // This alias belongs only to the explicit draft preview.
+  const draftPath = `drafts/${slug}/index.md`;
+  await write(draftPath, (await readFile(path.join(fixture, draftPath), 'utf8')).replace('tags: [Test]', 'tags: [Test, Expedition33-JS]'));
   build({ INCLUDE_DRAFTS: '1', SITE_BASE_PATH: '/blog', SITE_ORIGIN: 'https://example.com' });
   const home = await read('index.html');
   const archive = await read('archive.html');
@@ -71,11 +75,48 @@ test('builds excerpt cards, standalone articles and stable feed IDs, then remove
   assert.doesNotMatch(feed, /Continuation/);
   const lazyPage = JSON.parse(await read('entries/2.json'));
   assert.match(lazyPage.html, /href="\/blog\/posts\/\d{4}-\d{2}-\d{2}-[a-z0-9-]+\.html"/);
+  const topicPath = (html, label) => {
+    const control = html.match(new RegExp(`<button[^>]*data-topic-label="${label}"[^>]*>`))?.[0];
+    assert.ok(control, `Missing topic ${label}`);
+    return control.match(/data-topic-page="([^"]+)"/)[1].replace(/^\/blog\//, '').replace(/^\//, '');
+  };
+  assert.match(home, /data-topic-label="Все" data-topic-count="5"/);
+  assert.match(home, /data-topic-label="Z80" data-topic-count="2"/);
+  const older = JSON.parse(await read(topicPath(home, 'Z80')));
+  assert.doesNotMatch(home, /Published entry 1/);
+  assert.match(older.html, /Published entry 1/);
+  assert.match(older.html, /Published entry 2/);
+  assert.doesNotMatch(older.html, /Published entry [34]|Свежая запись/);
+  assert.equal(older.nextPage, null);
+  const previewTopicPath = topicPath(home, 'Expedition 33');
+  const previewTopic = JSON.parse(await read(previewTopicPath));
+  assert.match(previewTopic.html, /Читать дальше/);
+  assert.match(previewTopic.html, /Черновик · не опубликован/);
+  assert.match(previewTopic.html, /data-post-body="\/blog\/posts\//);
+  assert.match(previewTopic.html, /example.com\/material/);
+  assert.match(previewTopic.html, /youtu.be/);
+  assert.doesNotMatch(previewTopic.html, /Continuation/);
+  const testTopic = JSON.parse(await read(topicPath(home, 'Test')));
+  assert.equal((testTopic.html.match(/<article /g) ?? []).length, 3);
+  assert.match(testTopic.nextPage, /^\/blog\/entries\/topics\/\d+\/2\.json$/);
+  const nextTopicPage = JSON.parse(await read(testTopic.nextPage.replace(/^\/blog\//, '')));
+  assert.equal((nextTopicPage.html.match(/<article /g) ?? []).length, 2);
+  assert.equal(nextTopicPage.nextPage, null);
   await write('dist/posts/stale-draft.html', 'Old draft');
   await write('dist/entries/999.json', '{}');
 
   build({ INCLUDE_DRAFTS: '', SITE_BASE_PATH: '', SITE_ORIGIN: 'https://example.com' });
-  for (const file of ['index.html', 'archive.html', 'feed.xml']) assert.doesNotMatch(await read(file), new RegExp(slug));
+  for (const file of ['index.html', 'archive.html', 'feed.xml']) {
+    assert.doesNotMatch(await read(file), new RegExp(`${slug}|Expedition 33|Expedition33-JS`));
+  }
+  const normalHome = await read('index.html');
+  assert.match(normalHome, /data-topic-label="Все" data-topic-count="4"/);
+  const normalTopic = JSON.parse(await read(topicPath(normalHome, 'Test')));
+  assert.doesNotMatch(normalTopic.html, new RegExp(slug));
+  assert.match(normalTopic.nextPage, /^\/entries\/topics\/\d+\/2\.json$/);
+  for (const file of await readdir(path.join(fixture, 'dist'), { recursive: true })) {
+    if (/\.(html|json|xml)$/.test(file)) assert.doesNotMatch(await read(file), new RegExp(`${slug}|Expedition33-JS|Expedition 33|2999-01-01-future`));
+  }
   for (const file of [`posts/${slug}.html`, `posts/${slug}.json`, `assets/posts/${slug}/images/diagram.svg`, 'posts/stale-draft.html', 'entries/999.json']) {
     assert.equal(await exists(file), false, `${file} must not survive a normal build`);
   }
