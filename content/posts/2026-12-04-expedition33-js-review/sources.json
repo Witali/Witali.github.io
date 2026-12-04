@@ -1,5 +1,6 @@
 {
-  "status": "draft",
+  "status": "published",
+  "publicationApprovedOn": "2026-12-04",
   "preparedOn": "2026-12-04",
   "publicRepository": {
     "url": "https://github.com/Witali/Expedition33-JS",
@@ -52,7 +53,7 @@
     "physicalPhoneTested": false,
     "speakerListeningBenchmark": false
   },
-  "publicationAuthorized": false,
+  "publicationAuthorized": true,
   "videos": [
     {
       "url": "https://youtu.be/vp2-Mvv5JCo",
@@ -107,6 +108,6 @@
   "videoVerification": {
     "datesAndTitles": "Verified from public YouTube page metadata",
     "languagesAndRelatedVideos": "Verified by the authorized video publication workflow",
-    "publicationOfBlogDraftAuthorized": false
+    "publicationOfBlogDraftAuthorized": true
   }
 }
