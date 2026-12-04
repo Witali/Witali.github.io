@@ -1,0 +1,59 @@
+{
+  "status": "draft",
+  "preparedOn": "2026-12-04",
+  "publicRepository": {
+    "url": "https://github.com/Witali/Expedition33-JS",
+    "verifiedOn": "2026-12-04",
+    "public": true,
+    "checkpoint": "42b67694be345fe7a8a80d4fa89682ba747d9de4"
+  },
+  "zip": {
+    "url": "https://witali.github.io/Expedition33-JS/downloads/expedition33-full.zip",
+    "bytes": 13312,
+    "sha256": "55ad52d4005be5f3aae41b3b58d8458fb298273602d514bee8be98a64bf1f8d1",
+    "entries": [
+      "index.html"
+    ]
+  },
+  "documents": [
+    {
+      "repositoryPath": "README.md",
+      "sha256": "1b4b43d31f5fde16c6b277ff849e6fd7d0fb7e3bb35b85f1284dfe488eba2213"
+    },
+    {
+      "repositoryPath": "docs/BUILD.md",
+      "sha256": "88ff9b1242ec26fd66f36cb3fb47ad28e8412274eb68070cf1a077821fb7db27"
+    },
+    {
+      "repositoryPath": "docs/BROWSER_CHECK.md",
+      "sha256": "0e577ad8d304b2cbbc21d3d58b07466b237123da73bb91f6d229c0fbe7d65a97"
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "images/battle.jpg",
+      "sha256": "8778988fdf4341836e8dbbb2bfcb160e8749fe8ee801a14d610ca41453274f8e",
+      "source": "https://witali.github.io/Expedition33-JS/"
+    },
+    {
+      "file": "images/skills.jpg",
+      "sha256": "eff34254de8b72af50351415ec5b740c7297a16b720386925b89c7ca5215400d",
+      "source": "https://witali.github.io/Expedition33-JS/"
+    }
+  ],
+  "browserObservations": {
+    "source": "public game website",
+    "openedSkills": true,
+    "launchedFencingFury": true,
+    "bossHpAfterAction": "329/360",
+    "turnAdvancedTo": "Verso",
+    "restartRestoredActions": true,
+    "capturedErrors": 0,
+    "physicalPhoneTested": false,
+    "speakerListeningBenchmark": false
+  },
+  "video": {
+    "status": "in preparation; no public URL supplied"
+  },
+  "publicationAuthorized": false
+}

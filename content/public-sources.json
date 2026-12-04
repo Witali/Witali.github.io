@@ -23,7 +23,8 @@
     "MCUdude/MiniCore",
     "stefanrueger/urboot",
     "avrdudes/avrdude",
-    "tuklusan/game-and-watch-zx-spectrum"
+    "tuklusan/game-and-watch-zx-spectrum",
+    "Witali/Expedition33-JS"
   ],
   "bitbucketRepositories": [
     "rudolff/pic_projects",
