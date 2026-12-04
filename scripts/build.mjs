@@ -46,12 +46,13 @@ function renderPost(post, index, { full = false } = {}) {
   const truncated = !full && post.hasMore;
   const postHtml = postMarkup(truncated ? post.excerptHtml : post.html);
   const tags = post.tags.map((tag) => `<span class="tag">${e(tag)}</span>`).join('');
-  const sources = post.sources.length ? `<div class="sources"><span>Проекты в записи</span>${post.sources.map((source) => `<a href="${e(source.url)}">${linkIcon(source.url)}${e(source.label)} <span aria-hidden="true">↗</span></a>`).join('')}</div>` : '';
+  const sources = post.sources.length ? `<div class="sources"><span>${post.format === 'article' ? 'Материалы' : 'Проекты в записи'}</span>${post.sources.map((source) => `<a href="${e(source.url)}">${linkIcon(source.url)}${e(source.label)} <span aria-hidden="true">↗</span></a>`).join('')}</div>` : '';
+  const footer = post.videos.length || post.sources.length ? `<footer class="entry-footer">${videoLinks(post.videos)}${sources}</footer>` : '';
   const heading = full ? `<h1>${e(post.title)}</h1>` : `<h3><a href="${postHref(post)}">${e(post.title)}</a></h3>`;
   return `${month}<article class="entry${full ? ' entry-full' : ''}" id="${post.id}" data-tags="${e(post.tags.join('|'))}">
     <div class="entry-date"><time datetime="${post.date}" aria-label="${e(dateLabel(post.date, { day: 'numeric', month: 'long', year: 'numeric' }))}"><span class="day">${dateLabel(post.date, { day: '2-digit' })}</span><span>${dateLabel(post.date, { month: 'short' }).replace('.', '')}</span></time><span class="weekday">${dateLabel(post.date, { weekday: 'short' })}</span></div>
     <div class="entry-content"><div class="entry-meta">${tags}${post.draft ? '<span class="latest">Черновик · не опубликован</span>' : index === 0 ? '<span class="latest">Свежая запись</span>' : ''}</div>
-    ${heading}<div class="prose">${postHtml}</div>${truncated ? `<a class="read-more" href="${postHref(post)}" aria-label="${e(`Читать дальше: ${post.title}`)}">Читать дальше <span aria-hidden="true">→</span></a>` : `${videoLinks(post.videos)}${sources}`}</div>
+    ${heading}<div class="prose" id="${post.id}-body">${postHtml}</div>${truncated ? `<a class="read-more" href="${postHref(post)}" data-post-body="${basePath}/posts/${post.filename.replace(/\.md$/, '')}.json" aria-controls="${post.id}-body" aria-expanded="false" aria-label="${e(`Читать дальше: ${post.title}`)}">Читать дальше <span aria-hidden="true">↓</span></a><p class="post-load-status" role="status" hidden></p>` : ''}${footer}</div>
   </article>`;
 }
 
@@ -144,6 +145,7 @@ async function copyImages(from, to) {
 }
 for (const post of posts) {
   await writeFile(path.join(output, post.path), renderPage('post', post));
+  if (post.hasMore) await writeFile(path.join(output, post.path.replace(/\.html$/, '.json')), JSON.stringify({ id: post.id, html: postMarkup(post.html) }));
   if (post.mediaDirectory) await copyImages(post.mediaDirectory, path.join(output, 'assets/posts', post.filename.replace(/\.md$/, ''), 'images'));
 }
 await mkdir(path.join(output, 'entries'), { recursive: true });

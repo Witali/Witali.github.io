@@ -5,6 +5,19 @@ draft: true
 format: article
 tags: [Intel 8080, CRC, Ассемблер, MicroMusic]
 description: Как двойная CRC16 поместилась в 42 байта, стандартная CRC32C сократилась до 74 байт и почему одинаковые 32 контрольных бита дают разные гарантии.
+sources:
+  - label: MicroMusic — плееры и проект
+    url: https://witali.github.io/MicroMusic/
+  - label: Исходники и исследования CRC для Intel 8080
+    url: https://github.com/Witali/MicroMusic/tree/main/i8080/CRC
+  - label: Выбор полиномов и обнаружение ошибок
+    url: https://github.com/Witali/MicroMusic/blob/main/i8080/CRC/CRC16/POLYNOMIAL_SELECTION_RU.md
+  - label: Руководство Intel 8080/8085 — правила инструкций
+    url: https://device.report/m/8985a7044b63dafadf8a713690af2e4d2ef632c256d27343044e212ceaa86a3c.pdf
+  - label: Philip Koopman — границы расстояния Хэмминга для IEEE CRC32
+    url: https://users.ece.cmu.edu/~koopman/crc/c32/0x82608edb_len.txt
+  - label: Philip Koopman — границы расстояния Хэмминга для CRC32C
+    url: https://users.ece.cmu.edu/~koopman/crc/c32/0x8f6e37a0_len.txt
 ---
 
 Проверить ПЗУ при включении устройства — задача привычная: прочитать память, вычислить контрольную сумму, сравнить с эталоном. В моём случае устройство построено на Intel 8080, а оперативной памяти у него нет. Нужно проверить все 64 КиБ ПЗУ, включая сам проверяющий код, и потратить на это как можно меньше места.
@@ -231,11 +244,3 @@ BIT:    ; один битовый шаг CRC
 CRC помогает находить повреждения, но не делает самопроверку абсолютной: если испорчен исполняемый проверяющий код, корректное выполнение уже не гарантируется. Для защиты от намеренной подмены нужна криптографическая проверка, а реальные неисправности платы требуют отдельной аппаратной диагностики.
 
 Для меня итог этих экспериментов — несколько полезных решений и несколько приёмов работы с маленьким процессором. Перенос может стать маской, нулевой остаток — начальным состоянием следующего прохода, флаг чётности — состоянием двух проходов, а счётчик — готовым адресом. Каждое такое сокращение работает при конкретных условиях, которые нужно проверить вместе с окружающим кодом.
-
-## Материалы
-
-- [MicroMusic — плееры и проект](https://witali.github.io/MicroMusic/).
-- [Исходники и исследования CRC для Intel 8080](https://github.com/Witali/MicroMusic/tree/main/i8080/CRC).
-- [Выбор полиномов и обнаружение ошибок](https://github.com/Witali/MicroMusic/blob/main/i8080/CRC/CRC16/POLYNOMIAL_SELECTION_RU.md).
-- [Intel 8080/8085 Assembly Language Programming Manual](https://device.report/m/8985a7044b63dafadf8a713690af2e4d2ef632c256d27343044e212ceaa86a3c.pdf) — первоисточник правил инструкций; в экспериментах использованы правила именно 8080.
-- [Philip Koopman — данные IEEE CRC32](https://users.ece.cmu.edu/~koopman/crc/c32/0x82608edb_len.txt) и [данные CRC32C](https://users.ece.cmu.edu/~koopman/crc/c32/0x8f6e37a0_len.txt) — независимые границы расстояния Хэмминга для разных длин данных.
