@@ -1,7 +1,7 @@
 {
   "prepared_on": "2026-12-04",
   "timezone": "Europe/Budapest",
-  "status": "draft",
+  "status": "published",
   "language": "ru",
   "source_project": {
     "repository": "Witali/MicroMusic",
@@ -41,5 +41,5 @@
     "draft_path": "images/micromusic.svg",
     "changes": "Only width and height set to 24 pixels"
   },
-  "scope": "Editorial draft based on the two local technical documents; no private chat exports, publication or deployment."
+  "scope": "Article based on the two local technical documents, approved for publication on 2026-12-04; no private chat exports."
 }
