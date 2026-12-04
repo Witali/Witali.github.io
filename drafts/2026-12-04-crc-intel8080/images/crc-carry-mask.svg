@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="650" viewBox="0 0 1120 650" role="img" aria-labelledby="title desc">
+<title id="title">1. Перенос превращается в маску полинома</title><desc id="desc">Пример CRC16 с HL=8001h и полиномом 0025h. Сдвиг даёт 0002h и перенос 1, SBB A формирует FFh, ANA C выбирает 25h, XOR с L даёт 27h.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="none" stroke="#526580" stroke-width="1.5"/></marker></defs>
+<rect width="1120" height="650" rx="18" fill="#f4f7fb"/>
+<style>text {font-family:Arial,'DejaVu Sans',sans-serif;fill:#162a43} .title {font-size:29px;font-weight:700} .sub {font-size:18px;fill:#526580} .label {font-size:19px} .code {font-family:Consolas,'DejaVu Sans Mono',monospace;font-size:23px;font-weight:600} .small {font-size:17px} .note {font-size:18px;fill:#384f6d}</style>
+<text x="40" y="52" class="title" text-anchor="start">1. Перенос превращается в маску полинома</text>
+<text x="40" y="84" class="sub" text-anchor="start">Intel 8080 · один битовый шаг · C = 25h · без условной ветки</text>
+<rect x="40" y="120" width="350" height="100" rx="12" fill="#ffffff" stroke="#cfdae8" stroke-width="1.5"/>
+<text x="64" y="155" class="small" text-anchor="start">До сдвига</text>
+<text x="64" y="191" class="code" text-anchor="start">HL = 8001h</text>
+<path d="M405 168 L680 168" fill="none" stroke="#526580" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="545" y="150" class="code" text-anchor="middle">DAD H</text>
+<rect x="700" y="120" width="380" height="100" rx="12" fill="#e9f1ff" stroke="#9dbce8" stroke-width="1.5"/>
+<text x="724" y="155" class="small" text-anchor="start">После сдвига</text>
+<text x="724" y="191" class="code" text-anchor="start">HL = 0002h · CY = 1</text>
+<rect x="40" y="260" width="280" height="125" rx="12" fill="#ffffff" stroke="#cfdae8" stroke-width="1.5"/>
+<text x="60" y="294" class="code" text-anchor="start">SBB A</text>
+<text x="60" y="329" class="label" text-anchor="start">A − A − CY</text>
+<text x="60" y="362" class="code" text-anchor="start">A = FFh</text>
+<rect x="420" y="260" width="280" height="125" rx="12" fill="#ffffff" stroke="#cfdae8" stroke-width="1.5"/>
+<text x="440" y="294" class="code" text-anchor="start">ANA C</text>
+<text x="440" y="329" class="label" text-anchor="start">FFh AND 25h</text>
+<text x="440" y="362" class="code" text-anchor="start">A = 25h</text>
+<rect x="800" y="260" width="280" height="125" rx="12" fill="#ffffff" stroke="#cfdae8" stroke-width="1.5"/>
+<text x="820" y="294" class="code" text-anchor="start">XRA L</text>
+<text x="820" y="329" class="label" text-anchor="start">25h XOR 02h</text>
+<text x="820" y="362" class="code" text-anchor="start">A = 27h</text>
+<path d="M334 323 L405 323" fill="none" stroke="#526580" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M714 323 L785 323" fill="none" stroke="#526580" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="40" y="420" width="1040" height="135" rx="12" fill="#ffffff" stroke="#cfdae8" stroke-width="1.5"/>
+<text x="64" y="454" class="small" text-anchor="start">CY после DAD H</text>
+<text x="360" y="454" class="small" text-anchor="start">Маска после SBB A</text>
+<text x="720" y="454" class="small" text-anchor="start">Добавка к младшему байту</text>
+<text x="64" y="491" class="code" text-anchor="start">0</text>
+<text x="360" y="491" class="code" text-anchor="start">00h</text>
+<text x="720" y="491" class="code" text-anchor="start">00h</text>
+<text x="64" y="529" class="code" text-anchor="start">1</text>
+<text x="360" y="529" class="code" text-anchor="start">FFh</text>
+<text x="720" y="529" class="code" text-anchor="start">25h</text>
+<text x="40" y="595" class="note" text-anchor="start">MOV L,A завершает шаг: HL = 0027h. Старое значение A не требуется.</text>
+<text x="40" y="624" class="small" text-anchor="start">Здесь полином имеет нулевой старший байт; произвольный CRC16 требует общего случая.</text>
+</svg>

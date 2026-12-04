@@ -1,0 +1,45 @@
+{
+  "prepared_on": "2026-12-04",
+  "timezone": "Europe/Budapest",
+  "status": "draft",
+  "language": "ru",
+  "source_project": {
+    "repository": "Witali/MicroMusic",
+    "visibility": "public",
+    "verified_on": "2026-12-04",
+    "verification_url": "https://github.com/Witali/MicroMusic"
+  },
+  "documents": [
+    {
+      "repository_path": "docs/i8080-asm-cookbook/crc-optimization-history.md",
+      "sha256": "f1c4f07f50a0266a6dca6fbc24ed4ee1c89ffe273c1f09287cac50cf6b5fb6bf"
+    },
+    {
+      "repository_path": "docs/i8080-asm-cookbook/crc-error-detection.md",
+      "sha256": "e6466efa140ca14b4aecee19fe6896d3ba43e563158f757c1b25172e246f73fb"
+    }
+  ],
+  "diagrams": [
+    {
+      "file": "images/crc-carry-mask.svg",
+      "source_repository_path": "docs/i8080-asm-cookbook/images/crc-carry-mask.svg",
+      "sha256": "4bfdcadf5f246656fa363eabbcf2a6958ca1008ee2abaa821c6cf2138c0d77e6"
+    },
+    {
+      "file": "images/crc-sp-reader.svg",
+      "source_repository_path": "docs/i8080-asm-cookbook/images/crc-sp-reader.svg",
+      "sha256": "7385b29fa36cdeb29449e0c32deda22df398b79765a6ce92258010cbb8f69901"
+    },
+    {
+      "file": "images/crc-counter-address.svg",
+      "source_repository_path": "docs/i8080-asm-cookbook/images/crc-counter-address.svg",
+      "sha256": "bb2b4bcefb7007918d9f74231ae6b9a6129a3f61f05fc2dfc69514a52c108e9e"
+    }
+  ],
+  "project_icon": {
+    "source_blog_path": "assets/project-icons/micromusic.svg",
+    "draft_path": "images/micromusic.svg",
+    "changes": "Only width and height set to 24 pixels"
+  },
+  "scope": "Editorial draft based on the two local technical documents; no private chat exports, publication or deployment."
+}

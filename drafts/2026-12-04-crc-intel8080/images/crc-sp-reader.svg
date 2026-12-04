@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="650" viewBox="0 0 1120 650" role="img" aria-labelledby="title desc">
+<title id="title">2. SP читает ПЗУ вместо обычного стека</title><desc id="desc">POP PSW читает флаги по SP, аккумулятор по SP+1 и увеличивает SP на 2. DCX SP возвращает один шаг. При старте FFFFh полезные байты последовательно читаются с 0000h.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="none" stroke="#526580" stroke-width="1.5"/></marker></defs>
+<rect width="1120" height="650" rx="18" fill="#f4f7fb"/>
+<style>text {font-family:Arial,'DejaVu Sans',sans-serif;fill:#162a43} .title {font-size:29px;font-weight:700} .sub {font-size:18px;fill:#526580} .label {font-size:19px} .code {font-family:Consolas,'DejaVu Sans Mono',monospace;font-size:23px;font-weight:600} .small {font-size:17px} .note {font-size:18px;fill:#384f6d}</style>
+<text x="40" y="52" class="title" text-anchor="start">2. SP читает ПЗУ вместо обычного стека</text>
+<text x="40" y="84" class="sub" text-anchor="start">Две CRC занимают BC и DE · SP освобождает регистры для арифметики</text>
+<rect x="40" y="124" width="290" height="172" rx="12" fill="#ffffff" stroke="#cfdae8" stroke-width="1.5"/>
+<text x="60" y="159" class="label" text-anchor="start">Первый POP PSW</text>
+<text x="60" y="199" class="code" text-anchor="start">SP = FFFFh</text>
+<text x="60" y="239" class="label" text-anchor="start">[FFFFh] → флаги</text>
+<text x="60" y="275" class="code" text-anchor="start">[0000h] → A</text>
+<path d="M344 209 L402 209" fill="none" stroke="#526580" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="418" y="124" width="285" height="172" rx="12" fill="#e9f1ff" stroke="#9dbce8" stroke-width="1.5"/>
+<text x="438" y="159" class="label" text-anchor="start">Указатель после чтения</text>
+<text x="438" y="201" class="code" text-anchor="start">POP: SP = 0001h</text>
+<text x="438" y="239" class="code" text-anchor="start">DCX SP: −1</text>
+<text x="438" y="275" class="code" text-anchor="start">SP = 0000h</text>
+<path d="M717 209 L775 209" fill="none" stroke="#526580" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="790" y="124" width="290" height="172" rx="12" fill="#ffffff" stroke="#cfdae8" stroke-width="1.5"/>
+<text x="810" y="159" class="label" text-anchor="start">Второй POP PSW</text>
+<text x="810" y="199" class="code" text-anchor="start">SP = 0000h</text>
+<text x="810" y="239" class="label" text-anchor="start">[0000h] → флаги</text>
+<text x="810" y="275" class="code" text-anchor="start">[0001h] → A</text>
+<rect x="40" y="337" width="1040" height="158" rx="12" fill="#ffffff" stroke="#cfdae8" stroke-width="1.5"/>
+<text x="64" y="374" class="label" text-anchor="start">Один полезный байт</text>
+<text x="64" y="415" class="code" text-anchor="start">A = data</text>
+<path d="M270 409 L377 409" fill="none" stroke="#526580" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="403" y="400" class="code" text-anchor="start">t1 = data XOR B</text>
+<text x="403" y="440" class="code" text-anchor="start">t2 = data XOR D</text>
+<path d="M708 409 L795 409" fill="none" stroke="#526580" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="820" y="400" class="code" text-anchor="start">CRC №1: BC</text>
+<text x="820" y="440" class="code" text-anchor="start">CRC №2: DE</text>
+<text x="40" y="540" class="note" text-anchor="start">Флаги из ПЗУ не используются: XRA устанавливает их заново до арифметики CRC.</text>
+<text x="40" y="578" class="note" text-anchor="start">65536 полезных байтов → 131072 чтения данных, без учёта выборок инструкций.</text>
+<text x="40" y="616" class="small" text-anchor="start">Записей в память нет. Обычный CALL и обслуживание активного INT здесь несовместимы.</text>
+</svg>

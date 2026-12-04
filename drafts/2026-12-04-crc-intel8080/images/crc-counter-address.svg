@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="650" viewBox="0 0 1120 650" role="img" aria-labelledby="title desc">
+<title id="title">3. Счётчик становится адресом таблицы</title><desc id="desc">H начинает с 78h. Восемь INR H дают 80h, знак становится единицей и JP заканчивает цикл. H уже готов для записи четырёх байтов элемента таблицы по страницам 80h,81h,82h,83h.</desc>
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8" fill="none" stroke="#526580" stroke-width="1.5"/></marker></defs>
+<rect width="1120" height="650" rx="18" fill="#f4f7fb"/>
+<style>text {font-family:Arial,'DejaVu Sans',sans-serif;fill:#162a43} .title {font-size:29px;font-weight:700} .sub {font-size:18px;fill:#526580} .label {font-size:19px} .code {font-family:Consolas,'DejaVu Sans Mono',monospace;font-size:23px;font-weight:600} .small {font-size:17px} .note {font-size:18px;fill:#384f6d}</style>
+<text x="40" y="52" class="title" text-anchor="start">3. Счётчик становится адресом таблицы</text>
+<text x="40" y="84" class="sub" text-anchor="start">Генератор CRC32C · восемь битовых шагов · L сохраняет индекс элемента</text>
+<rect x="40" y="139" width="104" height="106" rx="12" fill="#ffffff" stroke="#cfdae8" stroke-width="1.5"/>
+<text x="92" y="168" class="small" text-anchor="middle">старт</text>
+<text x="92" y="205" class="code" text-anchor="middle">78h</text>
+<path d="M147 192 L154 192" fill="none" stroke="#526580" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="157" y="139" width="104" height="106" rx="12" fill="#ffffff" stroke="#cfdae8" stroke-width="1.5"/>
+<text x="209" y="168" class="small" text-anchor="middle">шаг 1</text>
+<text x="209" y="205" class="code" text-anchor="middle">79h</text>
+<text x="209" y="233" class="small" text-anchor="middle">S=0</text>
+<path d="M264 192 L271 192" fill="none" stroke="#526580" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="274" y="139" width="104" height="106" rx="12" fill="#ffffff" stroke="#cfdae8" stroke-width="1.5"/>
+<text x="326" y="168" class="small" text-anchor="middle">шаг 2</text>
+<text x="326" y="205" class="code" text-anchor="middle">7Ah</text>
+<text x="326" y="233" class="small" text-anchor="middle">S=0</text>
+<path d="M381 192 L388 192" fill="none" stroke="#526580" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="391" y="139" width="104" height="106" rx="12" fill="#ffffff" stroke="#cfdae8" stroke-width="1.5"/>
+<text x="443" y="168" class="small" text-anchor="middle">шаг 3</text>
+<text x="443" y="205" class="code" text-anchor="middle">7Bh</text>
+<text x="443" y="233" class="small" text-anchor="middle">S=0</text>
+<path d="M498 192 L505 192" fill="none" stroke="#526580" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="508" y="139" width="104" height="106" rx="12" fill="#ffffff" stroke="#cfdae8" stroke-width="1.5"/>
+<text x="560" y="168" class="small" text-anchor="middle">шаг 4</text>
+<text x="560" y="205" class="code" text-anchor="middle">7Ch</text>
+<text x="560" y="233" class="small" text-anchor="middle">S=0</text>
+<path d="M615 192 L622 192" fill="none" stroke="#526580" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="625" y="139" width="104" height="106" rx="12" fill="#ffffff" stroke="#cfdae8" stroke-width="1.5"/>
+<text x="677" y="168" class="small" text-anchor="middle">шаг 5</text>
+<text x="677" y="205" class="code" text-anchor="middle">7Dh</text>
+<text x="677" y="233" class="small" text-anchor="middle">S=0</text>
+<path d="M732 192 L739 192" fill="none" stroke="#526580" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="742" y="139" width="104" height="106" rx="12" fill="#ffffff" stroke="#cfdae8" stroke-width="1.5"/>
+<text x="794" y="168" class="small" text-anchor="middle">шаг 6</text>
+<text x="794" y="205" class="code" text-anchor="middle">7Eh</text>
+<text x="794" y="233" class="small" text-anchor="middle">S=0</text>
+<path d="M849 192 L856 192" fill="none" stroke="#526580" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="859" y="139" width="104" height="106" rx="12" fill="#ffffff" stroke="#cfdae8" stroke-width="1.5"/>
+<text x="911" y="168" class="small" text-anchor="middle">шаг 7</text>
+<text x="911" y="205" class="code" text-anchor="middle">7Fh</text>
+<text x="911" y="233" class="small" text-anchor="middle">S=0</text>
+<path d="M966 192 L973 192" fill="none" stroke="#526580" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="976" y="139" width="104" height="106" rx="12" fill="#e6f5ed" stroke="#7eb89a" stroke-width="1.5"/>
+<text x="1028" y="168" class="small" text-anchor="middle">шаг 8</text>
+<text x="1028" y="205" class="code" text-anchor="middle">80h</text>
+<text x="1028" y="233" class="small" text-anchor="middle">S=1</text>
+<text x="40" y="292" class="note" text-anchor="start">После каждого шага: INR H → JP BIT. При H=80h флаг S=1: перехода нет.</text>
+<text x="40" y="328" class="note" text-anchor="start">JP в Intel 8080 — Jump if Plus (S=0). H уже равен странице 80h.</text>
+<text x="40" y="382" class="label" text-anchor="start">Пример: L=03h, T[3]=1350F3F4h. Четыре байта хранятся по страницам:</text>
+<rect x="40" y="408" width="242" height="109" rx="12" fill="#e9f1ff" stroke="#9dbce8" stroke-width="1.5"/>
+<text x="58" y="443" class="small" text-anchor="start">H = 80h</text>
+<text x="58" y="486" class="code" text-anchor="start">[8003h] = F4h</text>
+<rect x="306" y="408" width="242" height="109" rx="12" fill="#e9f1ff" stroke="#9dbce8" stroke-width="1.5"/>
+<text x="324" y="443" class="small" text-anchor="start">H = 81h</text>
+<text x="324" y="486" class="code" text-anchor="start">[8103h] = F3h</text>
+<rect x="572" y="408" width="242" height="109" rx="12" fill="#e9f1ff" stroke="#9dbce8" stroke-width="1.5"/>
+<text x="590" y="443" class="small" text-anchor="start">H = 82h</text>
+<text x="590" y="486" class="code" text-anchor="start">[8203h] = 50h</text>
+<rect x="838" y="408" width="242" height="109" rx="12" fill="#e9f1ff" stroke="#9dbce8" stroke-width="1.5"/>
+<text x="856" y="443" class="small" text-anchor="start">H = 83h</text>
+<text x="856" y="486" class="code" text-anchor="start">[8303h] = 13h</text>
+<text x="40" y="564" class="note" text-anchor="start">Между записями INR H выбирает страницу; затем INR L выбирает новый элемент.</text>
+<text x="40" y="602" class="note" text-anchor="start">Итог: 63 → 57 байт кода; 1024 байта RAM; 258322 T на построение всей таблицы.</text>
+</svg>

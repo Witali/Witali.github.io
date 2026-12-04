@@ -1,0 +1,21 @@
+import { readFile, mkdir, writeFile, cp } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '../..');
+const require = createRequire(path.join(root, 'package.json'));
+const matter = require('gray-matter');
+const MarkdownIt = require('markdown-it');
+const source = matter(await readFile(path.join(here, 'index.md'), 'utf8'));
+if (source.data.draft !== true) throw new Error('This preview requires draft: true');
+const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const markdown = new MarkdownIt({ html: false, typographer: true });
+const body = markdown.render(source.content);
+const output = path.join(root, 'artifacts/crc-intel8080-preview');
+await mkdir(output, { recursive: true });
+await cp(path.join(here, 'images'), path.join(output, 'images'), { recursive: true });
+const css = `:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;background:#f8f7f3;color:#20251f;font:19px/1.75 Georgia,'Times New Roman',serif}header,main,footer{width:min(100% - 40px,900px);margin:auto}header{padding:32px 0 26px;border-bottom:1px solid #d9dbd1;font:14px/1.5 system-ui,sans-serif;color:#52604b}.brand{font-weight:750;color:#20251f}.badge{float:right;border:1px solid #b6c99d;border-radius:16px;padding:3px 12px;background:#eef4e7}h1{font:750 clamp(31px,4.5vw,48px)/1.2 system-ui,sans-serif;letter-spacing:-.025em;margin:48px 0 22px}h2{font:730 29px/1.3 system-ui,sans-serif;margin:52px 0 20px;scroll-margin-top:24px}p{margin:0 0 22px}main>p:first-of-type{font-size:22px;line-height:1.6}a{color:#315d26;text-underline-offset:4px}img{max-width:100%;height:auto;border-radius:12px}img[alt=MicroMusic]{width:24px;height:24px;border-radius:6px;vertical-align:middle}p:has(img:not([alt=MicroMusic])){margin:30px -28px 18px}pre{background:#1d251d;color:#eef5e7;padding:22px 24px;overflow:auto;border-radius:12px;font:15px/1.65 Consolas,'Courier New',monospace}code{font-family:Consolas,'Courier New',monospace;font-size:.88em}p code,li code{background:#eaece3;padding:2px 5px;border-radius:4px}table{border-collapse:collapse;width:100%;margin:28px 0 30px;font:15px/1.55 system-ui,sans-serif}th,td{padding:13px 12px;border-bottom:1px solid #d7ddcf;text-align:left;vertical-align:top}th{background:#eaf0e2;font-weight:700}tbody tr:nth-child(even){background:#f0f2eb}ul{padding-left:24px}li{margin-bottom:12px}em{color:#52604b}footer{margin-top:60px;padding:24px 0 40px;border-top:1px solid #d9dbd1;font:14px system-ui,sans-serif;color:#52604b}@media(max-width:640px){body{font-size:18px;line-height:1.7}header,main,footer{width:calc(100% - 32px)}h1{margin-top:32px}h2{font-size:25px}main>p:first-of-type{font-size:20px}p:has(img:not([alt=MicroMusic])){margin-left:0;margin-right:0}table{display:block;overflow:auto;font-size:14px}pre{font-size:13px;padding:16px}.badge{float:none;display:inline-block;margin-left:12px}}@media print{body{background:white;font-size:12pt}header .badge{float:right}h1{font-size:26pt}h2{font-size:18pt;break-after:avoid}pre,img,table{break-inside:avoid}p:has(img:not([alt=MicroMusic])){margin-left:0;margin-right:0}pre{white-space:pre-wrap;background:#eee;color:#111}}`;
+await writeFile(path.join(output, 'index.html'), `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${escape(source.data.title)} — черновик</title><style>${css}</style></head><body><header><span class="brand">Погромист</span> · большая статья<span class="badge">Черновик · не опубликован</span></header><main><h1>${escape(source.data.title)}</h1>${body}</main><footer>Локальный предпросмотр · 4 декабря 2026 · рисунки открываются в полном размере</footer></body></html>`, 'utf8');
+console.log('Draft preview: artifacts/crc-intel8080-preview/index.html');
