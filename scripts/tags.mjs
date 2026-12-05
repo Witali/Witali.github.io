@@ -1,6 +1,6 @@
 // Topic labels group only explicit metadata aliases, never words from post prose.
 const aliases = new Map([['Expedition33-JS', 'Expedition 33']]);
-const featured = ['Z80', 'Intel 8080', 'Expedition 33'];
+const featured = ['Z80', 'Intel 8080', 'AVR', 'Expedition 33', 'Игры'];
 const topicLabel = (tag) => aliases.get(tag) ?? tag;
 
 export function commonTopics(posts) {
