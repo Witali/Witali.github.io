@@ -5,6 +5,7 @@ tags:
   - MicroMusic
   - yoRadio
   - QEMU
+  - AVR
 videos:
   - label: Одного килобайта хватит всем!
     url: 'https://youtu.be/WqFaOTUdEe0'

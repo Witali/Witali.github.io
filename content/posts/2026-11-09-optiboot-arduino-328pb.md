@@ -5,6 +5,7 @@ tags:
   - Optiboot
   - Arduino
   - ATmega328PB
+  - AVR
 sources:
   - label: Моя ветка Optiboot
     url: 'https://github.com/Witali/optiboot'

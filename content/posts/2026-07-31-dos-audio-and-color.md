@@ -5,6 +5,7 @@ tags:
   - ESP32
   - Аудио
   - Графика
+  - Игры
 sources:
   - label: DosToEsp
     url: 'https://github.com/Witali/DosToEsp'

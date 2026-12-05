@@ -5,6 +5,7 @@ tags:
   - MicroMusic
   - yoRadio
   - Micronucleus
+  - AVR
 videos:
   - label: Проверяю прошивку на ATtiny88
     url: 'https://www.youtube.com/watch?v=_8-hYX5qNTs'

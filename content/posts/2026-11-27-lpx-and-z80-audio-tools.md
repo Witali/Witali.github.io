@@ -6,6 +6,7 @@ tags:
   - MicroMusic
   - LPX
   - Z80
+  - AVR
 sources:
   - label: MicroMusic — плееры
     url: 'https://witali.github.io/MicroMusic/'

@@ -4,6 +4,7 @@ date: '2026-10-23'
 tags:
   - MicroMusic
   - yoRadio
+  - AVR
 sources:
   - label: MicroMusic — плееры
     url: 'https://witali.github.io/MicroMusic/'

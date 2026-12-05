@@ -4,6 +4,7 @@ date: '2026-10-21'
 tags:
   - MicroMusic
   - Web MIDI
+  - AVR
 sources:
   - label: MicroMusic — плееры
     url: 'https://witali.github.io/MicroMusic/'

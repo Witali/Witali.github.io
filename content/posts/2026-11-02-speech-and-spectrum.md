@@ -4,6 +4,8 @@ date: '2026-11-02'
 tags:
   - MicroMusic
   - ZX Spectrum
+  - AVR
+  - Игры
 sources:
   - label: MicroMusic — плееры
     url: 'https://witali.github.io/MicroMusic/'
