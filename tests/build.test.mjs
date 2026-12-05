@@ -80,7 +80,7 @@ test('builds excerpt cards, standalone articles and stable feed IDs, then remove
     assert.ok(control, `Missing topic ${label}`);
     return control.match(/data-topic-page="([^"]+)"/)[1].replace(/^\/blog\//, '').replace(/^\//, '');
   };
-  assert.match(home, /<aside class="sidebar"[^>]*>\s*<div class="topic-filter"/);
+  assert.match(home, /<aside class="sidebar"[^>]*>\s*<div class="sidebar-note sidebar-extra">[\s\S]*?<\/div>\s*<div class="topic-filter"/);
   assert.match(home, /data-topic-label="Все" aria-pressed="true" aria-controls="entries">Все<\/button>/);
   assert.doesNotMatch(home, /data-topic-count/);
   const older = JSON.parse(await read(topicPath(home, 'Z80')));
