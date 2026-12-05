@@ -82,7 +82,7 @@ function journal(fetchResponse, { withFilters = false, archive = false } = {}) {
       observe(target) { this.target = target; }
       disconnect() { this.target = null; }
     },
-    fetch: async url => { requests.push(url); return fetchResponse ? fetchResponse(url) : { ok: true, json: async () => ({ id: 'post-example', html: '<p>Introduction.</p><h2>Continuation</h2>' }) }; },
+    fetch: async (url, options) => { requests.push(url); return fetchResponse ? fetchResponse(url, options) : { ok: true, json: async () => ({ id: 'post-example', html: '<p>Introduction.</p><h2>Continuation</h2>' }) }; },
   });
   return { first, requests, appendPost, click, entries, button, status, filterStatus, month, count, end, filters, topicControls, observations,
     selectTopic: index => filterHandlers.get('click')({ target: topicControls[index] }),
@@ -120,6 +120,17 @@ test('expands and collapses in place, preserving the footer and caching the down
 const fragment = (...ids) => ids.map(id => `<article id="${id}"></article>`).join('');
 const response = (html, nextPage = null, month = 'январь 2022') => ({ ok: true, json: async () => ({ html, nextPage, month }) });
 const ids = page => page.entries.childNodes.map(entry => entry.id);
+
+test('revalidates topic and lazy fragments after a deployment changes their contents', async () => {
+  const page = journal((url, options) => {
+    if (options?.cache !== 'no-cache') return response(fragment('post-stale-cached-list'));
+    return url.endsWith('/1.json') ? response(fragment('post-newly-tagged'), '/blog/entries/topics/1/2.json') : response(fragment('post-older-tagged'));
+  }, { withFilters: true });
+  await page.selectTopic(1);
+  await page.loadNext();
+  assert.deepEqual(ids(page), ['post-newly-tagged', 'post-older-tagged']);
+  assert.equal(page.button.hidden, true);
+});
 
 test('filters older posts with their own lazy pages and restores loaded and expanded nodes on reset', async () => {
   const page = journal(url => {

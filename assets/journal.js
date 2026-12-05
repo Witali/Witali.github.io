@@ -115,7 +115,8 @@ async function selectTopic(control) {
   try {
     let page;
     if (!cached) {
-      const response = await fetch(control.dataset.topicPage);
+      // A deployment can update a topic at the same URL; revalidate any cached list.
+      const response = await fetch(control.dataset.topicPage, { cache: 'no-cache' });
       if (!response.ok) throw new Error('Could not load topic');
       page = validatePage(await response.json());
       if (typeof page.month !== 'string') throw new Error('Unexpected topic month');
@@ -163,7 +164,7 @@ async function loadMore() {
     button.disabled = true;
     status.textContent = 'Загружаем записи…';
     try {
-      const response = await fetch(nextPage);
+      const response = await fetch(nextPage, { cache: 'no-cache' });
       if (!response.ok) throw new Error('Could not load posts');
       const page = validatePage(await response.json());
       if (job.version !== feedVersion) return;
