@@ -5,6 +5,7 @@ import matter from 'gray-matter';
 import { escapeHtml as e, loadPosts, loadProjects, markdown } from './content.mjs';
 import { verifyPublicSources } from './privacy.mjs';
 import { analyticsId, analyticsScript, analyticsConsent } from './analytics.mjs';
+import { commonTopics } from './tags.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const includeDrafts = process.env.INCLUDE_DRAFTS === '1';
@@ -14,6 +15,7 @@ const posts = await loadPosts(path.join(root, 'content/posts'), {
   timeZone: config.timeZone,
   includeDrafts, draftDirectory: path.join(root, 'drafts'),
 });
+const topics = commonTopics(posts);
 const intro = matter(await readFile(path.join(root, 'content/intro.md'), 'utf8'));
 const projects = await loadProjects(path.join(root, 'content/projects'));
 const basePath = (process.env.SITE_BASE_PATH ?? config.basePath).replace(/\/$/, '');
@@ -41,8 +43,8 @@ const feedMarkup = (post) => postMarkup(post.hasMore ? post.excerptHtml : post.h
     `${name}="${siteUrl}assets/${url.slice(`${basePath}/assets/`.length)}"` : attribute) +
   (post.hasMore ? `<p><a href="${e(postUrl(post))}">Читать дальше →</a></p>` : '');
 
-function renderPost(post, index, { full = false } = {}) {
-  const month = !full && index > 0 && posts[index - 1].date.slice(0, 7) !== post.date.slice(0, 7) ? `<p class="month-label month-break">${monthLabel(post.date)}</p>` : '';
+function renderPost(post, index, { full = false, catalog = posts } = {}) {
+  const month = !full && index > 0 && catalog[index - 1].date.slice(0, 7) !== post.date.slice(0, 7) ? `<p class="month-label month-break">${monthLabel(post.date)}</p>` : '';
   const truncated = !full && post.hasMore;
   const postHtml = postMarkup(truncated ? post.excerptHtml : post.html);
   const tags = post.tags.map((tag) => `<span class="tag">${e(tag)}</span>`).join('');
@@ -51,7 +53,7 @@ function renderPost(post, index, { full = false } = {}) {
   const heading = full ? `<h1>${e(post.title)}</h1>` : `<h3><a href="${postHref(post)}">${e(post.title)}</a></h3>`;
   return `${month}<article class="entry${full ? ' entry-full' : ''}" id="${post.id}" data-tags="${e(post.tags.join('|'))}">
     <div class="entry-date"><time datetime="${post.date}" aria-label="${e(dateLabel(post.date, { day: 'numeric', month: 'long', year: 'numeric' }))}"><span class="day">${dateLabel(post.date, { day: '2-digit' })}</span><span>${dateLabel(post.date, { month: 'short' }).replace('.', '')}</span></time><span class="weekday">${dateLabel(post.date, { weekday: 'short' })}</span></div>
-    <div class="entry-content"><div class="entry-meta">${tags}${post.draft ? '<span class="latest">Черновик · не опубликован</span>' : index === 0 ? '<span class="latest">Свежая запись</span>' : ''}</div>
+    <div class="entry-content"><div class="entry-meta">${tags}${post.draft ? '<span class="latest">Черновик · не опубликован</span>' : post === posts[0] ? '<span class="latest">Свежая запись</span>' : ''}</div>
     ${heading}<div class="prose" id="${post.id}-body">${postHtml}</div>${truncated ? `<a class="read-more" href="${postHref(post)}" data-post-body="${basePath}/posts/${post.filename.replace(/\.md$/, '')}.json" aria-controls="${post.id}-body" aria-expanded="false" aria-label="${e(`Читать дальше: ${post.title}`)}">Читать дальше <span aria-hidden="true">↓</span></a><p class="post-load-status" role="status" hidden></p>` : ''}${footer}</div>
   </article>`;
 }
@@ -106,15 +108,19 @@ ${postOnly ? `<a class="back-to-journal" href="${basePath}/archive.html#${post.i
 <figure class="hero"><img src="${asset('workbench-zx-spectrum.png')}" width="1672" height="941" alt="Мастерская в стиле ZX Spectrum: программист, чемодан электроники, кот и ретрокомпьютер" fetchpriority="high"><figcaption><span>Код. Паяльник. Ещё одна идея.</span><span>Личная территория экспериментов</span></figcaption></figure>
 </section>
 <section class="journal" id="journal" aria-labelledby="journal-title"><div class="journal-heading"><div><p class="eyebrow">Заметки с рабочего стола</p><h2 id="journal-title">Дневник разработки<span class="heading-dot">.</span></h2></div><a class="rss-link" href="${basePath}/feed.xml">RSS <span aria-hidden="true">↗</span></a></div>
-<div class="journal-layout"><div class="feed">
-<p class="month-label">${posts.length ? monthLabel(posts[0].date) : 'Первые записи скоро появятся'}<span id="post-count" aria-live="polite">Всего записей: ${posts.length}</span></p>
-<div id="entries" data-next-page="${!archive && posts.length > 3 ? `${basePath}/entries/2.json` : ''}">${(archive ? posts : posts.slice(0, 3)).map(renderPost).join('\n')}</div>
-${!archive && posts.length > 3 ? `<div class="load-more"><button id="load-more" type="button" hidden>Показать ещё записи <span aria-hidden="true">↓</span></button><p id="load-status" role="status"></p><a class="archive-link" href="${basePath}/archive.html#journal">Все записи в архиве ↗</a></div>` : ''}
-<p class="feed-end" ${!archive && posts.length > 3 ? 'hidden' : ''}><span></span>Пока всё. Продолжение — на верстаке.<span></span></p></div>
-<aside class="sidebar" aria-label="О дневнике"><div class="sidebar-note"><span class="small-code">${codeIcon}</span><h3>Впихнуть невпихуемое</h3><p>Музыка на крошечном AVR, звук на Z80 и другие задачи, которые слишком интересны, чтобы их отложить.</p><span class="handwritten">Проверяю на практике.</span></div>
+<div class="journal-layout"><aside class="sidebar" aria-label="Темы и о дневнике">
+<div class="sidebar-note sidebar-extra"><span class="small-code">${codeIcon}</span><h3>Впихнуть невпихуемое</h3><p>Музыка на крошечном AVR, звук на Z80 и другие задачи, которые слишком интересны, чтобы их отложить.</p><span class="handwritten">Проверяю на практике.</span></div>
+<div class="topic-filter" id="topic-filter" hidden><p class="eyebrow" id="topics-label">По темам</p><div class="filters" role="group" aria-labelledby="topics-label"><button class="filter active" type="button" data-topic="" data-topic-label="Все" aria-pressed="true" aria-controls="entries">Все</button>${topics.map((topic) => `<button class="filter" type="button" data-topic="${topic.id}" data-topic-label="${e(topic.label)}" data-topic-page="${basePath}/entries/topics/${topic.id}/1.json" aria-pressed="false" aria-controls="entries">${e(topic.label)}</button>`).join('')}</div><p id="filter-status" role="status"></p></div>
+<div class="sidebar-extra">
 <div class="projects"><p class="eyebrow">На верстаке</p><a href="https://witali.github.io/MicroMusic/"><span>${linkIcon('https://witali.github.io/MicroMusic/')}MicroMusic<small>Музыка на маленьких процессорах</small></span>↗</a><a href="https://witali.github.io/Web-MIDI-Player/"><span>${linkIcon('https://witali.github.io/Web-MIDI-Player/')}Web MIDI Player<small>Синтезатор прямо в браузере</small></span>↗</a><a href="https://github.com/Witali/yoRadio"><span>yoRadio<small>Радио, экраны и ESP32</small></span>↗</a></div>
 <a class="all-projects" href="${basePath}/projects.html">Все проекты <span aria-hidden="true">↗</span></a>
-<p class="sidebar-caption">Коротко о сделанном.<br>Свежие записи — сверху.</p></aside></div></section>
+<p class="sidebar-caption">Коротко о сделанном.<br>Свежие записи — сверху.</p></div></aside>
+<div class="feed">
+<p class="month-label"><span id="feed-month">${posts.length ? monthLabel(posts[0].date) : 'Первые записи скоро появятся'}</span><span id="post-count" aria-live="polite">Всего записей: ${posts.length}</span></p>
+<div id="entries" data-next-page="${!archive && posts.length > 3 ? `${basePath}/entries/2.json` : ''}">${(archive ? posts : posts.slice(0, 3)).map(renderPost).join('\n')}</div>
+<div class="load-more"><button id="load-more" type="button" hidden>Показать ещё записи <span aria-hidden="true">↓</span></button><p id="load-status" role="status"></p>${!archive && posts.length > 3 ? `<a class="archive-link" href="${basePath}/archive.html#journal">Все записи в архиве ↗</a>` : ''}</div>
+<p class="feed-end" ${!archive && posts.length > 3 ? 'hidden' : ''}><span></span>Пока всё. Продолжение — на верстаке.<span></span></p></div>
+</div></section>
 `}
 </main><footer class="site-footer wrap"><p>© ${posts[0]?.date.slice(0, 4) ?? new Date().getUTCFullYear()} ${e(config.author)} <span>·</span> ${e(config.title)}</p><div class="footer-links">${measurementId ? `<a href="${basePath}/privacy.html">Конфиденциальность</a><button type="button" id="analytics-settings" aria-controls="analytics-consent" aria-expanded="false">Настройки аналитики</button>` : ''}<a href="#top">Наверх ↑</a></div></footer>
 ${analyticsConsent(measurementId, basePath)}
@@ -149,13 +155,19 @@ for (const post of posts) {
   if (post.mediaDirectory) await copyImages(post.mediaDirectory, path.join(output, 'assets/posts', post.filename.replace(/\.md$/, ''), 'images'));
 }
 await mkdir(path.join(output, 'entries'), { recursive: true });
-for (let start = 3; start < posts.length; start += 3) {
-  const page = start / 3 + 1;
-  await writeFile(path.join(output, 'entries', `${page}.json`), JSON.stringify({
-    html: posts.slice(start, start + 3).map((post, index) => renderPost(post, start + index)).join('\n'),
-    nextPage: start + 3 < posts.length ? `${basePath}/entries/${page + 1}.json` : null,
-  }));
+async function writePages(catalog, directory, first = 0) {
+  await mkdir(path.join(output, directory), { recursive: true });
+  for (let start = first; start < catalog.length; start += 3) {
+    const page = start / 3 + 1;
+    await writeFile(path.join(output, directory, `${page}.json`), JSON.stringify({
+      html: catalog.slice(start, start + 3).map((post, index) => renderPost(post, start + index, { catalog })).join('\n'),
+      month: monthLabel(catalog[start].date),
+      nextPage: start + 3 < catalog.length ? `${basePath}/${directory}/${page + 1}.json` : null,
+    }));
+  }
 }
+await writePages(posts, 'entries', 3);
+for (const topic of topics) await writePages(topic.posts, `entries/topics/${topic.id}`);
 await writeFile(path.join(output, 'feed.xml'), feed);
 await writeFile(path.join(output, '.nojekyll'), '');
 console.log(`Built ${posts.length} posts → dist/ (${siteUrl})`);
