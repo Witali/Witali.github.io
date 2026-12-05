@@ -80,8 +80,9 @@ test('builds excerpt cards, standalone articles and stable feed IDs, then remove
     assert.ok(control, `Missing topic ${label}`);
     return control.match(/data-topic-page="([^"]+)"/)[1].replace(/^\/blog\//, '').replace(/^\//, '');
   };
-  assert.match(home, /data-topic-label="Все" data-topic-count="5"/);
-  assert.match(home, /data-topic-label="Z80" data-topic-count="2"/);
+  assert.match(home, /<aside class="sidebar"[^>]*>\s*<div class="topic-filter"/);
+  assert.match(home, /data-topic-label="Все" aria-pressed="true" aria-controls="entries">Все<\/button>/);
+  assert.doesNotMatch(home, /data-topic-count/);
   const older = JSON.parse(await read(topicPath(home, 'Z80')));
   assert.doesNotMatch(home, /Published entry 1/);
   assert.match(older.html, /Published entry 1/);
@@ -110,7 +111,7 @@ test('builds excerpt cards, standalone articles and stable feed IDs, then remove
     assert.doesNotMatch(await read(file), new RegExp(`${slug}|Expedition 33|Expedition33-JS`));
   }
   const normalHome = await read('index.html');
-  assert.match(normalHome, /data-topic-label="Все" data-topic-count="4"/);
+  assert.match(normalHome, /data-topic-label="Все" aria-pressed="true" aria-controls="entries">Все<\/button>/);
   const normalTopic = JSON.parse(await read(topicPath(normalHome, 'Test')));
   assert.doesNotMatch(normalTopic.html, new RegExp(slug));
   assert.match(normalTopic.nextPage, /^\/entries\/topics\/\d+\/2\.json$/);

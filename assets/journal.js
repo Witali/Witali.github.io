@@ -5,6 +5,7 @@ const filters = document.querySelector('#topic-filter');
 const filterStatus = document.querySelector('#filter-status');
 const month = document.querySelector('#feed-month');
 const count = document.querySelector('#post-count');
+const allPostsLabel = count?.textContent;
 let nextPage = entries?.dataset.nextPage;
 let pending = null;
 let observer;
@@ -131,7 +132,7 @@ async function selectTopic(control) {
       item.setAttribute('aria-pressed', String(selected));
       item.classList.toggle('active', selected);
     });
-    count.textContent = topic ? `${control.dataset.topicLabel} · Записей: ${control.dataset.topicCount}` : `Всего записей: ${control.dataset.topicCount}`;
+    count.textContent = topic ? `Тема: ${control.dataset.topicLabel}` : allPostsLabel;
     filterStatus.textContent = '';
     preparePostControls();
   } catch {

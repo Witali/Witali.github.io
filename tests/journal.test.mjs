@@ -60,7 +60,7 @@ function journal(fetchResponse, { withFilters = false, archive = false } = {}) {
   const topicControls = ['', 'Z80', 'Intel 8080'].map((label, index) => {
     const attributes = new Map([['aria-pressed', String(index === 0)]]);
     const control = {
-      dataset: { topic: index ? String(index) : '', topicLabel: label || 'Все', topicCount: index ? '4' : '5', topicPage: `/blog/entries/topics/${index}/1.json` },
+      dataset: { topic: index ? String(index) : '', topicLabel: label || 'Все', topicPage: `/blog/entries/topics/${index}/1.json` },
       attributes,
       setAttribute: (key, value) => attributes.set(key, value),
       classList: { toggle() {} },
@@ -135,7 +135,7 @@ test('filters older posts with their own lazy pages and restores loaded and expa
   await page.selectTopic(1);
   assert.deepEqual(ids(page), ['post-old-1', 'post-old-2', 'post-old-3']);
   assert.equal(page.month.textContent, 'январь 2022');
-  assert.equal(page.count.textContent, 'Z80 · Записей: 4');
+  assert.equal(page.count.textContent, 'Тема: Z80');
   assert.equal(page.topicControls[1].attributes.get('aria-pressed'), 'true');
   assert.equal(page.topicControls[0].attributes.get('aria-pressed'), 'false');
   assert.equal(page.observations[0].target, page.button);
