@@ -3,7 +3,6 @@ title: Усилитель начинается с расчётов
 date: '2026-05-15'
 tags:
   - Аналоговое железо
-  - Power Amp
 sources:
   - label: Power Amp
     url: 'https://witali.github.io/power-amp/'
