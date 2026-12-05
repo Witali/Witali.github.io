@@ -6,6 +6,16 @@ tags:
   - MicroMusic
   - ZX Spectrum
   - AVR
+  - Z80
+  - LPX
+  - Arduino
+  - Аудио
+  - Речь
+  - Сжатие
+  - Оптимизация
+  - Ассемблер
+  - Графика
+  - Веб
 sources:
   - label: MicroMusic — плееры
     url: 'https://witali.github.io/MicroMusic/'

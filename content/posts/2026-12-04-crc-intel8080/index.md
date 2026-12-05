@@ -3,7 +3,7 @@ title: Оптимизация CRC на Intel 8080 без оперативной 
 date: '2026-12-04'
 draft: false
 format: article
-tags: [Intel 8080, CRC, Ассемблер, MicroMusic]
+tags: [Intel 8080, CRC, Ассемблер, MicroMusic, Оптимизация]
 description: Как двойная CRC16 поместилась в 42 байта, стандартная CRC32C сократилась до 74 байт и почему одинаковые 32 контрольных бита дают разные гарантии.
 sources:
   - label: MicroMusic — плееры и проект

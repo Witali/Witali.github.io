@@ -6,6 +6,10 @@ tags:
   - Аудио
   - Графика
   - Игры
+  - DOS
+  - x86
+  - Эмуляция
+  - Сжатие
 sources:
   - label: DosToEsp
     url: 'https://github.com/Witali/DosToEsp'

@@ -4,6 +4,10 @@ date: '2026-05-26'
 tags:
   - WebGL
   - WebGPU
+  - Графика
+  - Сжатие
+  - Веб
+  - Оптимизация
 sources:
   - label: WebGL Image Decode Demo
     url: 'https://witali.github.io/webgl-example/'

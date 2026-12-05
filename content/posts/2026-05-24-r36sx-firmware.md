@@ -5,6 +5,7 @@ tags:
   - R36SX
   - MIPS
   - Игры
+  - Реверс-инжиниринг
 sources:
   - label: R36SX / SF3000
     url: 'https://github.com/Witali/r36sx_disasm'

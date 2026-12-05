@@ -4,6 +4,9 @@ date: '2026-09-28'
 tags:
   - ZX Spectrum
   - Сжатие
+  - Z80
+  - Графика
+  - Оптимизация
 sources:
   - label: ZX Video
     url: 'https://github.com/Witali/ZX-video'

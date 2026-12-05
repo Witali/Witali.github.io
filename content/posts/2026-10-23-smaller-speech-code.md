@@ -5,6 +5,10 @@ tags:
   - MicroMusic
   - yoRadio
   - AVR
+  - Аудио
+  - Речь
+  - Сжатие
+  - Оптимизация
 sources:
   - label: MicroMusic — плееры
     url: 'https://witali.github.io/MicroMusic/'

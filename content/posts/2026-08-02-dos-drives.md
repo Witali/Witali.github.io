@@ -4,6 +4,9 @@ date: '2026-08-02'
 tags:
   - DOS
   - ESP32
+  - Эмуляция
+  - x86
+  - Оптимизация
 sources:
   - label: DosToEsp
     url: 'https://github.com/Witali/DosToEsp'

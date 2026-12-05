@@ -6,6 +6,13 @@ tags:
   - yoRadio
   - QEMU
   - AVR
+  - ESP32
+  - Аудио
+  - Музыка
+  - Речь
+  - Сжатие
+  - Оптимизация
+  - Эмуляция
 videos:
   - label: Одного килобайта хватит всем!
     url: 'https://youtu.be/WqFaOTUdEe0'

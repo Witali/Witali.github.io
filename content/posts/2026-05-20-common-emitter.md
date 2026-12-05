@@ -3,6 +3,7 @@ title: Разбираю каскад с общим эмиттером
 date: '2026-05-20'
 tags:
   - Аналоговое железо
+  - Power Amp
 sources:
   - label: Power Amp
     url: 'https://witali.github.io/power-amp/'

@@ -4,6 +4,7 @@ date: '2026-07-16'
 tags:
   - Графика
   - Сжатие
+  - Оптимизация
 sources:
   - label: Block Palette Compression
     url: 'https://witali.github.io/block-palette-compression/'

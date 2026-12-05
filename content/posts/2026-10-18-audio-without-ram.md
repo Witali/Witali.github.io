@@ -4,6 +4,12 @@ date: '2026-10-18'
 tags:
   - Z80
   - Web MIDI
+  - Аудио
+  - Музыка
+  - Веб
+  - WebAssembly
+  - C
+  - Сжатие
 sources:
   - label: Z80 Lab
     url: 'https://rudolff.bitbucket.io/'

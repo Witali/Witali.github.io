@@ -4,6 +4,7 @@ date: '2026-10-14'
 tags:
   - Эмуляция
   - ESP32
+  - QEMU
 sources:
   - label: QEMU-ESP32
     url: 'https://github.com/Witali/QEMU-ESP32'

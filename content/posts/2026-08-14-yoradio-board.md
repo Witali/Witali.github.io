@@ -4,6 +4,7 @@ date: '2026-08-14'
 tags:
   - yoRadio
   - ESP32
+  - Аудио
 sources:
   - label: yoRadio / Small TV
     url: 'https://github.com/Witali/yoRadio'

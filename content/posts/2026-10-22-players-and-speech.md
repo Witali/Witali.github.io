@@ -5,6 +5,14 @@ tags:
   - MicroMusic
   - Z80
   - AVR
+  - Intel 8080
+  - Аудио
+  - Музыка
+  - Речь
+  - Веб
+  - WebAssembly
+  - JavaScript
+  - Эмуляция
 sources:
   - label: MicroMusic — плееры
     url: 'https://witali.github.io/MicroMusic/'

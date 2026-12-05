@@ -5,6 +5,8 @@ tags:
   - Эмуляция
   - ESP32
   - Аудио
+  - QEMU
+  - Сжатие
 sources:
   - label: QEMU-ESP32
     url: 'https://github.com/Witali/QEMU-ESP32'

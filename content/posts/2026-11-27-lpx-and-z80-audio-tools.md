@@ -7,6 +7,12 @@ tags:
   - LPX
   - Z80
   - AVR
+  - Аудио
+  - Речь
+  - Сжатие
+  - Оптимизация
+  - Эмуляция
+  - Веб
 sources:
   - label: MicroMusic — плееры
     url: 'https://witali.github.io/MicroMusic/'

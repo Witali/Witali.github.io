@@ -4,6 +4,9 @@ date: '2026-07-29'
 tags:
   - ESP32
   - Видео
+  - Аудио
+  - Сжатие
+  - Оптимизация
 sources:
   - label: HLV / Multi-codec Device Lab
     url: 'https://github.com/Witali/HLV-codec'

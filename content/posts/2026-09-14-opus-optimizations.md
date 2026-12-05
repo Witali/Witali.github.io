@@ -4,6 +4,10 @@ date: '2026-09-14'
 tags:
   - yoRadio
   - Opus
+  - Аудио
+  - Сжатие
+  - Оптимизация
+  - Ассемблер
 sources:
   - label: yoRadio / Small TV
     url: 'https://github.com/Witali/yoRadio'

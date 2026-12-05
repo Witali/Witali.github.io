@@ -7,6 +7,8 @@ tags:
   - Электроника
   - Z80
   - Игры
+  - Аудио
+  - Веб
 videos:
   - label: '«Ну, погоди!» на ZX Spectrum — 18 игр «Электроника» на одном диске'
     url: 'https://www.youtube.com/watch?v=vrU0fgTjblA'

@@ -3,7 +3,7 @@ title: 'Бой с Ренуаром в 13 КиБ: Expedition33-JS'
 date: '2026-12-04'
 draft: false
 format: article
-tags: [JavaScript, Игры, Expedition33-JS]
+tags: [JavaScript, Игры, Expedition33-JS, Веб, Графика, Аудио, Музыка, Сжатие, Оптимизация]
 description: Фанатская боевая миниатюра по мотивам Expedition 33 — с пошаговыми решениями, парированием, процедурной графикой и музыкой в ZIP размером 13 КиБ.
 videos:
   - label: Полный ролик — 2 минуты, озвучка и субтитры RU / EN

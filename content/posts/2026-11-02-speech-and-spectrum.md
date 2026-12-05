@@ -6,6 +6,17 @@ tags:
   - ZX Spectrum
   - AVR
   - Игры
+  - Z80
+  - Arduino
+  - LPX
+  - Аудио
+  - Речь
+  - Музыка
+  - Сжатие
+  - Оптимизация
+  - Графика
+  - Веб
+  - Expedition 33
 sources:
   - label: MicroMusic — плееры
     url: 'https://witali.github.io/MicroMusic/'

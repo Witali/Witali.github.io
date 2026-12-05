@@ -4,6 +4,10 @@ date: '2026-07-22'
 tags:
   - ESP32
   - PicoLang
+  - Z80
+  - ZX Spectrum
+  - Видео
+  - Сжатие
 sources:
   - label: HLV / Multi-codec Device Lab
     url: 'https://github.com/Witali/HLV-codec'

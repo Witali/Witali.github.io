@@ -4,6 +4,10 @@ date: '2026-10-19'
 tags:
   - Web MIDI
   - Z80
+  - Аудио
+  - Музыка
+  - Веб
+  - Оптимизация
 sources:
   - label: Web MIDI Player
     url: 'https://witali.github.io/Web-MIDI-Player/'

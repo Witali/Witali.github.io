@@ -5,6 +5,15 @@ tags:
   - MicroMusic
   - Web MIDI
   - AVR
+  - Аудио
+  - Музыка
+  - Веб
+  - WebAssembly
+  - JavaScript
+  - C
+  - Windows
+  - Эмуляция
+  - Оптимизация
 sources:
   - label: MicroMusic — плееры
     url: 'https://witali.github.io/MicroMusic/'
