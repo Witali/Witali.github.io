@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 const source = await readFile(new URL('../assets/journal.js', import.meta.url), 'utf8');
 
-function journal(fetchResponse, { withFilters = false, archive = false } = {}) {
+function journal(fetchResponse, { withFilters = false, archive = false, locale = 'ru' } = {}) {
   const handlers = new Map();
   const requests = [];
   const entries = {
@@ -75,7 +75,7 @@ function journal(fetchResponse, { withFilters = false, archive = false } = {}) {
   } : {}) };
   const observations = [];
   vm.runInNewContext(source, {
-    document: { querySelector: selector => surfaces[selector] ?? null },
+    document: { documentElement: { lang: locale }, querySelector: selector => surfaces[selector] ?? null },
     window: { IntersectionObserver: true },
     IntersectionObserver: class {
       constructor(callback) { this.callback = callback; observations.push(this); }
@@ -118,6 +118,23 @@ test('expands and collapses in place, preserving the footer and caching the down
 });
 
 const fragment = (...ids) => ids.map(id => `<article id="${id}"></article>`).join('');
+
+test('English controls remain English through expansion, filtering and failed requests', async () => {
+  const page = journal(async () => ({ ok: true, json: async () => ({
+    id: 'post-example', html: fragment('older'), month: 'January 2026', nextPage: null,
+  }) }), { withFilters: true, locale: 'en' });
+  await page.click(page.first.control).done;
+  assert.match(page.first.control.textContent, /Collapse/);
+  await page.click(page.first.control).done;
+  assert.match(page.first.control.textContent, /Read more/);
+  await page.selectTopic(1);
+  assert.equal(page.count.textContent, 'Topic: Z80');
+  const broken = journal(async () => ({ ok: false }), { withFilters: true, locale: 'en' });
+  await broken.click(broken.first.control).done;
+  assert.match(broken.first.message.textContent, /Could not load the text/);
+  await broken.selectTopic(1);
+  assert.match(broken.filterStatus.textContent, /Could not load this topic/);
+});
 const response = (html, nextPage = null, month = 'январь 2022') => ({ ok: true, json: async () => ({ html, nextPage, month }) });
 const ids = page => page.entries.childNodes.map(entry => entry.id);
 

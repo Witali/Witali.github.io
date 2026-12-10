@@ -40,6 +40,10 @@ body{overflow-anchor:none}
 .read-more:hover{text-decoration:underline;text-underline-offset:4px}
 .read-more[aria-busy="true"]{cursor:wait;opacity:.7}
 .post-load-status{font-size:12px;line-height:1.6;color:var(--warm);margin:6px 0 14px}
+.language-switch{display:inline-flex;gap:9px;border-left:1px solid var(--line);padding-left:18px;font-size:11px;letter-spacing:.5px}
+.language-switch a{display:inline-flex;align-items:center;min-height:32px;color:var(--muted)}
+.language-switch a[aria-current="page"]{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:5px}
+@media(max-width:760px){.site-header{height:auto;min-height:104px;padding-block:18px;flex-wrap:wrap;gap:14px}.site-header>nav{width:100%;justify-content:space-between;gap:12px}.language-switch{padding-left:12px}}
 .entry-footer{margin-top:18px}
 .entry-footer .video-links,.entry-footer .sources{margin-top:12px}
 .post-page{max-width:900px;padding-top:32px}

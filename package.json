@@ -9,6 +9,7 @@
     "build": "node scripts/build.mjs",
     "dev": "node scripts/serve.mjs",
     "check:public": "node scripts/check-public.mjs",
+    "check:links": "node scripts/check-links.mjs",
     "test": "node --test"
   },
   "dependencies": {

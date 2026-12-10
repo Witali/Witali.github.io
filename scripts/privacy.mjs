@@ -20,7 +20,7 @@ export async function verifyPublicSources(root, { includeDrafts = false } = {}) 
     for (const entry of await readdir(directory, { withFileTypes: true })) {
       const filename = path.join(directory, entry.name);
       if (entry.isDirectory()) await inspect(filename);
-      else if (entry.name.endsWith('.md')) {
+      else if (/\.(md|json)$/.test(entry.name)) {
         assertPublicSources(await readFile(filename, 'utf8'), registry.repositories, path.relative(root, filename), registry.bitbucketRepositories ?? []);
       }
     }

@@ -1,3 +1,25 @@
+const messages = document.documentElement?.lang === 'en' ? {
+  "read": "Read more",
+  "collapse": "Collapse",
+  "loading": "Loading…",
+  "postError": "Could not load the text. Try again or open the post using its title.",
+  "loadingTopic": "Loading topic…",
+  "topic": "Topic",
+  "topicError": "Could not load this topic. Select it again or open the archive.",
+  "loadingPosts": "Loading posts…",
+  "postsError": "Could not load posts. Try again or open the archive."
+} : {
+  "read": "Читать дальше",
+  "collapse": "Свернуть",
+  "loading": "Загружаем…",
+  "postError": "Не удалось загрузить текст. Попробуйте ещё раз или откройте запись по заголовку.",
+  "loadingTopic": "Загружаем тему…",
+  "topic": "Тема",
+  "topicError": "Не удалось загрузить тему. Выберите её ещё раз или откройте архив.",
+  "loadingPosts": "Загружаем записи…",
+  "postsError": "Не удалось загрузить записи. Попробуйте ещё раз или откройте архив."
+};
+
 const entries = document.querySelector('#entries');
 const button = document.querySelector('#load-more');
 const status = document.querySelector('#load-status');
@@ -29,8 +51,8 @@ async function togglePost(control) {
   const expanded = control.getAttribute('aria-expanded') === 'true';
   const setControl = (open) => {
     control.setAttribute('aria-expanded', String(open));
-    control.setAttribute('aria-label', `${open ? 'Свернуть' : 'Читать дальше'}: ${title}`);
-    control.textContent = open ? 'Свернуть ↑' : 'Читать дальше ↓';
+    control.setAttribute('aria-label', `${open ? messages.collapse : messages.read}: ${title}`);
+    control.textContent = open ? messages.collapse + ' ↑' : messages.read + ' ↓';
   };
   if (expanded) {
     body.innerHTML = state.excerpt;
@@ -44,7 +66,7 @@ async function togglePost(control) {
     return;
   }
   control.setAttribute('aria-busy', 'true');
-  control.textContent = 'Загружаем…';
+  control.textContent = messages.loading;
   message.hidden = true;
   try {
     const response = await fetch(control.dataset.postBody);
@@ -57,7 +79,7 @@ async function togglePost(control) {
     setControl(true);
   } catch {
     setControl(false);
-    message.textContent = 'Не удалось загрузить текст. Попробуйте ещё раз или откройте запись по заголовку.';
+    message.textContent = messages.postError;
     message.hidden = false;
   } finally {
     control.removeAttribute('aria-busy');
@@ -109,7 +131,7 @@ async function selectTopic(control) {
   const cached = topic === selectedTopic ? snapshot() : feedStates.get(topic);
   switching = true;
   entries.setAttribute('aria-busy', 'true');
-  filterStatus.textContent = 'Загружаем тему…';
+  filterStatus.textContent = messages.loadingTopic;
   status.textContent = '';
   updatePaging();
   try {
@@ -133,11 +155,11 @@ async function selectTopic(control) {
       item.setAttribute('aria-pressed', String(selected));
       item.classList.toggle('active', selected);
     });
-    count.textContent = topic ? `Тема: ${control.dataset.topicLabel}` : allPostsLabel;
+    count.textContent = topic ? `${messages.topic}: ${control.dataset.topicLabel}` : allPostsLabel;
     filterStatus.textContent = '';
     preparePostControls();
   } catch {
-    if (version === feedVersion) filterStatus.textContent = 'Не удалось загрузить тему. Выберите её ещё раз или откройте архив.';
+    if (version === feedVersion) filterStatus.textContent = messages.topicError;
   } finally {
     if (version === feedVersion) {
       switching = false;
@@ -162,7 +184,7 @@ async function loadMore() {
   pending = job;
   job.promise = (async () => {
     button.disabled = true;
-    status.textContent = 'Загружаем записи…';
+    status.textContent = messages.loadingPosts;
     try {
       const response = await fetch(nextPage, { cache: 'no-cache' });
       if (!response.ok) throw new Error('Could not load posts');
@@ -177,7 +199,7 @@ async function loadMore() {
       updatePaging();
     } catch {
       if (job.version !== feedVersion) return;
-      status.textContent = 'Не удалось загрузить записи. Попробуйте ещё раз или откройте архив.';
+      status.textContent = messages.postsError;
       observer?.disconnect();
     } finally {
       if (job.version === feedVersion) button.disabled = false;
