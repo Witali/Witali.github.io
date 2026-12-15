@@ -18,7 +18,7 @@ async function inspect(source, file) {
   for (const match of source.matchAll(/\b(?:href|src|data-post-body|data-topic-page|data-next-page)="([^"]+)"/g)) {
     const value = match[1].replaceAll('&amp;', '&');
     if (!value || /^(?:https?:|data:)/.test(value)) continue;
-    const url = new URL(value, 'http://preview.local/' + file);
+    const url = new URL(value, 'http://preview.local' + mount + '/' + file);
     try {
       await stat(localFile(url.pathname));
       paths.add(url.pathname);
