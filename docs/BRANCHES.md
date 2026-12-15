@@ -1,12 +1,13 @@
 # Branch catalog
 
-Snapshot: 2026-12-10, from local branches and remote-tracking refs known in this checkout after fetching origin on this date. Remote-tracking information reflects that fetch. This catalog does not authorize publication or deployment.
+Snapshot: 2026-12-15, from local branches and remote-tracking refs known in this checkout. Remote-tracking information reflects the 2026-12-10 fetch and may be stale. This catalog does not authorize publication or deployment.
 
 ## Local branches
 
 | Branch | Purpose and observed status |
 | --- | --- |
 | `main` | Blog integration branch. New and edited posts require review and explicit publication approval before a deployment-triggering push. |
+| `codex/blog-comments` | Local experiment with Remark42 comments on individual blog posts in both languages. |
 | `codex/blog-progress-drafts-2026-11-17-77fa127` | Retained historical snapshot of the November 17 draft revisions, preserved locally before their final approved version was combined into one publication commit. |
 | `codex/crc-intel8080-blog-draft` | Local unpublished long-form draft about Intel 8080 CRC optimization and error detection, with three diagrams and a local preview; publication requires review and explicit approval. |
 | `codex/expedition33-post` | Retained branch for the Expedition 33 Spectrum post update. Its current tip is reachable from `main` in this snapshot. |
