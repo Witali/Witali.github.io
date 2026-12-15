@@ -62,5 +62,19 @@ body{overflow-anchor:none}
 .entry-full .prose td,.entry-full .prose th{padding:10px}
 .entry-full .prose ul,.entry-full .prose ol{padding-left:24px}
 .entry-full .prose li{margin-bottom:10px}
+.comments-link,.comments-actions button{display:inline-flex;align-items:center;gap:8px;color:var(--accent);font-size:13px;font-weight:600}
+.comments-link{margin-top:18px;padding-block:5px}
+.comments-link:hover,.comments-actions a:hover{text-decoration:underline;text-underline-offset:4px}
+.comments{padding:32px 0 0 75px}
+.comments h2{margin:0;font-size:26px;letter-spacing:-.6px}
+.comments p,.comments-actions{color:#596264;font-size:14px;line-height:1.65}
+.comments p{margin:10px 0 0}.comments p:empty{display:none}
+.comments-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:18px 0}
+.comments-actions button{padding:11px 16px;background:var(--accent);border:0;border-radius:5px;color:white;cursor:pointer}
+.comments-actions button:hover{background:#184444}
+.comments-actions button:disabled{cursor:wait;opacity:.7}
+.comments-actions a{color:var(--accent);font-size:12px}
+@media(max-width:1000px){.comments{padding-left:69px}}
+@media(max-width:760px){.comments{padding:26px 0 0}.comments h2{font-size:24px}}
 .entry .prose img.project-link-icon{display:inline-block;width:20px;height:20px;margin:0 4px 0 0;vertical-align:-4px;border-radius:3px}
 @media(max-width:760px){.post-page{padding-top:20px}.entry-full{display:block}.entry-full .entry-date{display:none}.entry-full h1{font-size:30px;letter-spacing:-.7px;margin:18px 0 25px}.entry-full .prose{font-size:16px}.entry-full .prose h2{font-size:24px;margin-top:34px}.entry-full .prose pre{font-size:12px;padding:14px}}

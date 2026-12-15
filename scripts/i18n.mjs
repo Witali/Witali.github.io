@@ -47,6 +47,10 @@ export function translateProjects(projects, translations, labels) {
 }
 
 export const englishUi = {
+  'Комментарии': 'Comments', 'Показать комментарии': 'Show comments',
+  'Как работают комментарии': 'How comments work',
+  'Обсуждение на GitHub': 'View on GitHub',
+  'У русской и английской версий записи общее обсуждение. Чтобы ответить, войдите через GitHub.': 'The English and Russian versions share this discussion. Sign in with GitHub to reply.',
   'Материалы': 'References', 'Проекты в записи': 'Projects in this post',
   'Черновик · не опубликован': 'Draft · unpublished', 'Свежая запись': 'Latest post',
   'Читать дальше': 'Read more', 'проекты': 'projects', 'конфиденциальность': 'privacy',

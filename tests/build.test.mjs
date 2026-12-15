@@ -21,17 +21,18 @@ test('builds both languages, excerpts and stable legacy links, then removes all 
     await mkdir(path.dirname(path.join(fixture, file)), { recursive: true });
     await writeFile(path.join(fixture, file), content);
   };
-  const build = env => execFileSync(process.execPath, [path.join(fixture, 'scripts/build.mjs')], {
-    cwd: fixture, env: { ...process.env, GA4_MEASUREMENT_ID: '', ...env }, stdio: 'pipe',
+  const build = (env, ...flags) => execFileSync(process.execPath, [path.join(fixture, 'scripts/build.mjs'), ...flags], {
+    cwd: fixture, env: { ...process.env, GA4_MEASUREMENT_ID: '', GISCUS_CATEGORY_ID: '', ...env }, stdio: 'pipe',
   });
   try {
   await write('package.json', '{"type":"module"}');
-  for (const file of ['build.mjs', 'content.mjs', 'privacy.mjs', 'analytics.mjs', 'tags.mjs', 'i18n.mjs']) {
+  for (const file of ['build.mjs', 'content.mjs', 'privacy.mjs', 'analytics.mjs', 'comments.mjs', 'tags.mjs', 'i18n.mjs']) {
     await mkdir(path.join(fixture, 'scripts'), { recursive: true });
     await cp(path.join(root, 'scripts', file), path.join(fixture, 'scripts', file));
   }
-  await write('site.config.json', JSON.stringify({ title: 'Test blog', author: 'Test', description: 'Test journal', url: 'https://example.com', github: 'https://github.com/Witali', basePath: '', timeZone: 'Europe/Budapest' }));
-  await write('content/public-sources.json', JSON.stringify({ repositories: ['Witali/MicroMusic', 'Witali/Web-MIDI-Player', 'Witali/yoRadio'], bitbucketRepositories: [] }));
+  const discussions = { repo: 'example/blog', repoId: 'R_Example', category: 'Announcements' };
+  await write('site.config.json', JSON.stringify({ title: 'Test blog', author: 'Test', description: 'Test journal', url: 'https://example.com', github: 'https://github.com/Witali', basePath: '', timeZone: 'Europe/Budapest', discussions }));
+  await write('content/public-sources.json', JSON.stringify({ repositories: ['example/blog', 'Witali/MicroMusic', 'Witali/Web-MIDI-Player', 'Witali/yoRadio'], bitbucketRepositories: [] }));
   await write('content/intro.md', '---\ntitle: Introduction\neyebrow: Journal\n---\nWelcome.');
   await write('content/en/intro.md', '---\ntitle: English introduction\neyebrow: Journal\n---\nWelcome.');
   await write('content/privacy.md', '# Privacy');
@@ -52,11 +53,25 @@ test('builds both languages, excerpts and stable legacy links, then removes all 
   // This alias belongs only to the explicit draft preview.
   const draftPath = `drafts/${slug}/index.md`;
   await write(draftPath, (await readFile(path.join(fixture, draftPath), 'utf8')).replace('tags: [Test]', 'tags: [Test, Expedition33-JS]'));
-  build({ INCLUDE_DRAFTS: '1', SITE_BASE_PATH: '/blog', SITE_ORIGIN: 'https://example.com' });
+  build({ INCLUDE_DRAFTS: '1', SITE_BASE_PATH: '/blog', SITE_ORIGIN: 'https://example.com', GISCUS_CATEGORY_ID: 'DIC_Example' });
   const home = await read('index.html');
   const archive = await read('archive.html');
   const article = await read(`posts/${slug}.html`);
   const feed = await read('feed.xml');
+  assert.doesNotMatch(article + feed, /giscus|#comments|comments\.js/i);
+  assert.match(home, /href="\/blog\/ru\/posts\/2026-01-04-entry\.html#comments"/);
+  assert.doesNotMatch(home, /article\.html#comments|comments\.js|data-term/);
+  assert.match(await read('privacy.html'), /id="comments-privacy"/);
+  for (const language of ['ru', 'en']) {
+    const page = await read(`${language}/posts/2026-01-04-entry.html`);
+    assert.match(page, /data-repo="example\/blog" data-repo-id="R_Example"/);
+    assert.match(page, /data-category="Announcements" data-category-id="DIC_Example" data-term="post-2026-01-04-entry"/);
+    assert.ok(page.includes(`name="giscus:backlink" content="https://example.com/blog/${language}/posts/2026-01-04-entry.html"`));
+    assert.match(page, /src="\/blog\/assets\/comments\.js"/);
+    assert.match(page, /href="https:\/\/github\.com\/example\/blog\/discussions\?discussions_q=/);
+    assert.doesNotMatch(page, /giscus\.app|analytics-settings/);
+    assert.match(page, language === 'en' ? /Show comments/ : /Показать комментарии/);
+  }
   assert.match(home, new RegExp(`href="/blog/ru/posts/${slug}\\.html"`));
   assert.match(home, /Читать дальше/);
   assert.match(home, new RegExp(`data-post-body="/blog/ru/posts/${slug}\\.json"`));
@@ -106,6 +121,8 @@ test('builds both languages, excerpts and stable legacy links, then removes all 
   assert.match(home, /data-topic-label="Все" aria-pressed="true" aria-controls="entries">Все<\/button>/);
   assert.doesNotMatch(home, /data-topic-count/);
   const older = JSON.parse(await read(topicPath(home, 'Z80')));
+  assert.match(older.html, /entry\.html#comments/);
+  assert.match(lazyPage.html, /entry\.html#comments/);
   assert.doesNotMatch(home, /Published entry 1/);
   assert.match(older.html, /Published entry 1/);
   assert.match(older.html, /Published entry 2/);
@@ -144,6 +161,7 @@ test('builds both languages, excerpts and stable legacy links, then removes all 
     assert.equal(await exists(file), false, `${file} must not survive a normal build`);
   }
   const published = await read('posts/2026-01-04-entry.html');
+  assert.doesNotMatch(published + normalHome + await read('privacy.html'), /giscus|#comments|comments\.js/i);
   assert.match(published, /Published entry 4/);
   assert.doesNotMatch(published, /Черновик · не опубликован/);
   const landing = await readFile(path.join(fixture, 'dist/index.html'), 'utf8');
@@ -158,6 +176,10 @@ test('builds both languages, excerpts and stable legacy links, then removes all 
   const legacy = await readFile(path.join(fixture, 'dist/posts/2026-01-04-entry.html'), 'utf8');
   assert.match(legacy, /\/ru\/posts\/2026-01-04-entry.html/);
   assert.match(await read('en/posts/2026-01-04-entry.html'), /href="\/ru\/posts\/2026-01-04-entry.html" lang="ru"/);
+  build({ GISCUS_CATEGORY_ID: 'DIC_Example' }, '--preview-comments');
+  const preview = await read('en/posts/2026-01-04-entry.html');
+  assert.match(preview, /data-category-id=""/);
+  assert.doesNotMatch(preview, /DIC_Example|discussions_q|giscus\.app/);
   } finally {
     assert.equal(path.dirname(path.resolve(fixture)), artifacts);
     assert.ok(path.basename(fixture).startsWith('build-test-'));
