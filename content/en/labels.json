@@ -1,5 +1,11 @@
 {
   "Ассемблер": "Assembly", "Оптимизация": "Optimization", "Игры": "Games", "Веб": "Web", "Графика": "Graphics", "Аудио": "Audio", "Музыка": "Music", "Сжатие": "Compression", "Электроника": "Elektronika", "Речь": "Speech", "Эмуляция": "Emulation", "Аналоговое железо": "Analog hardware", "Загрузчики": "Bootloaders", "Видео": "Video", "Иллюстрации": "Illustrations", "Реверс-инжиниринг": "Reverse engineering",
+  "ESP-SDR — как устроен приёмник": "How the ESP-SDR receiver works",
+  "Прошить плату": "Flash the board",
+  "Открыть ESP-WebSDR": "Open ESP-WebSDR",
+  "Исходники прошивки ESP-SDR": "ESP-SDR firmware source",
+  "Исходники ESP-WebSDR": "ESP-WebSDR source",
+  "ESPsoup — приложение и документация": "ESPsoup app and documentation",
   "MicroMusic — плееры и проект": "MicroMusic — players and project",
   "Исходники и исследования CRC для Intel 8080": "Intel 8080 CRC source code and research",
   "Выбор полиномов и обнаружение ошибок": "Polynomial selection and error detection",
