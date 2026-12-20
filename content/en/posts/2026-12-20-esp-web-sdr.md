@@ -1,51 +1,62 @@
 ---
-title: Seeing the radio spectrum in a browser with ESP32 and ESP-WebSDR
-description: Flash an ESP32 over USB, open ESP-WebSDR and see what a large Wi-Fi download looks like on a waterfall display.
+title: What an ESP32 hears when you download a file over Wi-Fi
+description: Flash an ESP32 from your browser, use its built-in radio as a receiver and see what a Wi-Fi download looks like on the ESP-WebSDR waterfall.
 ---
 
-Start downloading a large file over Wi-Fi on your laptop. The number of bars on the Wi-Fi icon will probably stay the same. What changes on the air?
+Next time you’re downloading a large file over Wi-Fi, hit Pause. The progress bar freezes, but the bars on your laptop’s Wi-Fi icon probably won’t change at all. They tell you how well your laptop can hear the router. So how do you tell how busy the channel is?
 
-You can see for yourself in a browser. [At 07:42 in this DroneBot Workshop video](https://www.youtube.com/watch?v=Qd0PiklbmVM&t=462s), the host connects an **ESP32-C5** board to a computer over USB, flashes it from a web page and opens [![](images/esp-web-sdr.png)&nbsp;ESP-WebSDR](https://espargos.net/espsdr/app/). The radio receiver is already on the chip.
+There’s a neat way to find out. [At 07:42 in this DroneBot Workshop video](https://www.youtube.com/watch?v=Qd0PiklbmVM&t=462s), the host plugs an **ESP32-C5** board into a computer over USB, flashes it right from the browser and opens [![](images/esp-web-sdr.png)&nbsp;ESP-WebSDR](https://espargos.net/espsdr/app/). Up comes a live spectrum plot. The only receiver he’s using is the one built into the ESP32.
 
 <!-- more -->
 
-## What can you do with raw samples?
+## Getting at the raw signal
 
-An application running on an ESP32 normally gets packets from the Wi-Fi modem. The ESPARGOS team found an undocumented mode that taps the signal before the modem recognises any packets. The [![](images/esp-web-sdr.png)&nbsp;ESP-SDR firmware](https://espargos.net/espsdr/) captures pairs of numbers called I and Q in the chip’s internal memory. Plot each pair as a point on a plane. Its distance from the origin gives the signal amplitude, and its angle gives the phase.
+When you write code for an ESP32, you rarely have to think about the radio. By the time your code sees a Wi-Fi packet, the modem has already done the hard work. But the receiver picks up other signals too. What if we could tap into the signal just after it’s been digitised, before the Wi-Fi modem gets to work?
 
-Software takes over the signal processing from there, hence the name **software-defined radio** (SDR). Two [firmware modes](https://github.com/ESPARGOS/esp-sdr) are particularly useful here.
+The ESPARGOS team found a way. They discovered an undocumented mode that lets the receiver write raw samples straight into the chip’s RAM. That’s how the [![](images/esp-web-sdr.png)&nbsp;ESP-SDR firmware](https://espargos.net/espsdr/) gets hold of them.
 
-- **On-Chip Spectrum.** The ESP32 runs a fast Fourier transform and sends the signal level at each frequency to the browser. That’s enough to see which frequencies are in use.
-- **Burst I/Q capture.** Send the samples to your computer and write your own demodulator and decoder. For example, the change in angle between consecutive samples lets you [demodulate an FM signal](https://www.pysdr.org/content/rds#fm-demodulation). A power spectrum has already lost that phase information.
+Each sample is a pair of numbers, **I** and **Q**. Imagine drawing an arrow from (0, 0) to (I, Q). Its length gives you the signal’s amplitude, and its angle to the horizontal gives you the phase.
 
-The original ESP32 works for experiments at **2.4 GHz**. The **ESP32-C5** in the video also covers **5 GHz**.
+Now picture the arrow turning as each new sample comes in. The faster it turns, the further the signal’s frequency is from the one you’ve tuned in to. Tracking the change in angle from one sample to the next is one way to [demodulate an FM signal](https://www.pysdr.org/content/rds#fm-demodulation).
 
-## Flashing the board from a browser
+You can send those samples to a computer and write your own demodulator and decoder. The radio hardware stays the same, and you get to decide how to process the signal. That’s the idea behind **software-defined radio** (SDR).
 
-I only recently discovered [Web Serial](https://developer.chrome.com/docs/capabilities/serial). It turns out you’ve been able to talk to a COM port directly from JavaScript in desktop Chrome for almost six years, ever since [Chrome 89 came out in March 2021](https://developer.chrome.com/blog/new-in-chrome-89).
+For our experiment, we just want to see which frequencies are busy. The [ESP-SDR firmware](https://github.com/ESPARGOS/esp-sdr) has an **On-Chip Spectrum** mode for just that. The ESP32 runs a fast Fourier transform and sends the browser a power reading for each frequency. Those readings are enough to plot the spectrum, but you can’t recover the phase from them.
 
-Edge works too, as does [Firefox 151](https://www.firefox.com/en-US/firefox/151.0/releasenotes/) or later, starting with the May 2026 release. You won’t need to install an IDE.
+## Flashing the board from your browser
 
-**The installer replaces the current firmware and partition table.** Back up any programs or data you want to keep before you start.
+If you’ve got an original ESP32 lying around, it’ll do nicely for the **2.4 GHz** band. To explore **5 GHz** as well, you’ll need an **ESP32-C5** like the one in the video.
 
-1. Connect the board with a USB data cable. Close any serial monitor using the port.
-2. Open the [![](images/esp-web-sdr.png)&nbsp;ESP-SDR installer](https://espargos.net/espsdr/app/flash.html), click **Connect via WebSerial** and select the board’s port. Check that the suggested profile matches your chip, then click **Install ESP-SDR firmware**.
-3. After installation, unplug the board for five seconds and reconnect it. In [![](images/esp-web-sdr.png)&nbsp;ESP-WebSDR](https://espargos.net/espsdr/app/), click **Connect ESP-SDR** and select the port. Leave the USB cable connected to carry the spectrum data.
+I only recently discovered [Web Serial](https://developer.chrome.com/docs/capabilities/serial), which lets you talk to a COM port directly from JavaScript. It’s been in desktop Chrome for almost six years, ever since [Chrome 89 came out in March 2021](https://developer.chrome.com/blog/new-in-chrome-89). Edge works too. Firefox added support in May 2026 with [version 151](https://www.firefox.com/en-US/firefox/151.0/releasenotes/).
 
-You choose which port the page can access in the browser’s permission dialog. On a board with a USB-to-UART bridge, the bridge moves bytes over the microcontroller’s RX and TX pins. The ESP32-C5 also has a [built-in USB Serial/JTAG controller](https://docs.espressif.com/projects/esp-idf/en/stable/esp32c5/api-guides/usb-serial-jtag-console.html) that can handle the connection without an external bridge. In both cases the code running on the page talks to the chip’s bootloader.
+You choose which serial port the page can access. The code on the page then talks to the chip’s bootloader. On boards with a USB-to-UART bridge, the data travels through the microcontroller’s RX and TX pins. The ESP32-C5 also has a [built-in USB Serial/JTAG controller](https://docs.espressif.com/projects/esp-idf/en/stable/esp32c5/api-guides/usb-serial-jtag-console.html), so it can do without a separate bridge.
 
-## Reading the waterfall
+You won’t need to install an IDE. If there’s anything on the board you want to keep, back it up first. **The ESP-SDR installer replaces both the firmware and the partition table.**
 
-Suppose your access point uses channel 6 in the 2.4 GHz band with a channel width of 20 MHz. Enter **2437** in **Center frequency MHz**. The top plot shows frequency along the horizontal axis and signal level on the vertical axis. The waterfall below it keeps a history of those spectra, one per row, with colour indicating signal level.
+1. Connect the board to your computer with a USB data cable. If another application has the port open, close it.
+2. Open the [![](images/esp-web-sdr.png)&nbsp;ESP-SDR installer](https://espargos.net/espsdr/app/flash.html), click **Connect via WebSerial** and select the board’s port. Check that the installer has identified the chip correctly, then click **Install ESP-SDR firmware**.
+3. Once the installer finishes, unplug the board for five seconds, then plug it back in. Open [![](images/esp-web-sdr.png)&nbsp;ESP-WebSDR](https://espargos.net/espsdr/app/), click **Connect ESP-SDR** and select the port again.
 
-Wait a few seconds, start a download over that network, then pause it. You should see more bright streaks across the channel during the transfer. Their width tells you how much spectrum the signal occupied. The spacing between them tells you how often the receiver caught a transmission.
+Leave the cable plugged in. It now carries the spectrum data back to your computer. The ESP32 never needs to join your Wi-Fi network.
 
-[![A schematic waterfall shows sparse streaks around 2437 MHz, a dense group during a download and sparse streaks again after it pauses](images/waterfall.svg)](images/waterfall.svg)
+## What a download looks like on the air
 
-*Illustration of Wi-Fi channel 6. Time runs from top to bottom. The download starts in the middle section and pauses in the bottom one.*
+Back to that download we paused. Let’s say your laptop and router are using Wi-Fi channel 6 in the 2.4 GHz band. In our example, the channel is 20 MHz wide and centred on 2437 MHz. Enter **2437** in the **Center frequency MHz** field.
 
-There’s a catch. At 80 million samples per second, a window of 2,048 samples spans just **25.6 microseconds**. The [ESP32-C5’s on-chip spectrum mode](https://github.com/ESPARGOS/esp-sdr/blob/main/docs/spectrum.md) leaves gaps between captures. A short packet can fit entirely inside one of those gaps, so a dark row doesn’t guarantee the channel was quiet.
+The top plot shows frequency along the horizontal axis and signal power on the vertical axis. Glance away for a second and you might miss a burst of activity. That’s where the waterfall below the plot comes in. It keeps a history of the spectrum, one row at a time. A tall peak on the plot leaves a bright streak on the waterfall.
 
-## What else can the same board do?
+Wait a few seconds, resume the download, then pause it again. While the file is coming in, you should see bright streaks appear much more often across the channel.
 
-[At 13:10](https://www.youtube.com/watch?v=Qd0PiklbmVM&t=790s) the video switches to [![](images/espsoup.png)&nbsp;ESPsoup](https://espsoup.com/). It has its own firmware based on ESP-SDR and a [web app](https://app.espsoup.com/) that lets you compare activity across Wi-Fi channels. [At 23:05](https://www.youtube.com/watch?v=Qd0PiklbmVM&t=1385s) the host tries receiving frequency-modulated analogue video.
+[![Waterfall diagram showing a dense cluster of streaks around 2437 MHz during the download, with only occasional bursts before and after it](images/waterfall.svg)](images/waterfall.svg)
+
+*An illustration of the waterfall on channel 6. Read it from top to bottom. The download resumes in the middle and pauses again near the bottom.*
+
+A single streak won’t tell you who was transmitting. Your neighbour’s router could be on the same channel. So try pausing and resuming the download a few times. If the streaks thin out every time the progress bar stops and bunch up again as soon as it moves, you’re probably seeing your own download. Meanwhile, you’ve still got the same number of Wi-Fi bars.
+
+You can’t count packets by counting streaks, though. In [on-chip spectrum mode](https://github.com/ESPARGOS/esp-sdr/blob/main/docs/spectrum.md), the ESP32-C5 takes short snapshots of the signal. At 80 million samples per second, for instance, a window of 2,048 samples spans just **25.6 microseconds**. An entire packet can slip through the gap between snapshots.
+
+## From a spectrum to a picture
+
+[At 13:10](https://www.youtube.com/watch?v=Qd0PiklbmVM&t=790s), the host tries [![](images/espsoup.png)&nbsp;ESPsoup](https://espsoup.com/) on the same ESP32-C5. It has its own firmware based on ESP-SDR, and its [web app](https://app.espsoup.com/) lets you compare activity across Wi-Fi channels.
+
+Then, [at 23:05](https://www.youtube.com/watch?v=Qd0PiklbmVM&t=1385s), he tunes in to an analogue video signal. Remember that rotating arrow? The video signal uses frequency modulation. This time, the receiver turns those changes in frequency into a picture.
