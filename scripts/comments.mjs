@@ -106,8 +106,8 @@ export function commentsPrivacy({ github, remark42 }, t, locale) {
       ? 'При открытии GitHub Discussions браузер загружает giscus. Сервис получает IP-адрес, адрес и описание записи. Читать можно без входа. Для ответа или реакции нужно разрешить giscus действовать от вашего имени на GitHub. После входа виджет сохраняет сеанс в браузере. Выйти можно в самом виджете.'
       : 'Opening GitHub Discussions loads giscus. It receives your IP address, the post URL and its description. You can read without signing in. To reply or react, authorize giscus to act on your behalf on GitHub. The widget saves your session in your browser. You can sign out in the widget.'),
     remark42 && (ru
-      ? 'При открытии Remark42 сервер получает IP-адрес, адрес и заголовок записи. Для входа используются cookies. Если вы выберете вход через соцсеть, браузер также подключится к ней.'
-      : 'When you open Remark42, its server receives your IP address, the post URL and its title. Sign-in uses cookies. If you sign in through a social network, your browser also connects to that provider.'),
+      ? 'При открытии Remark42 сервер получает IP-адрес, адрес и заголовок записи. Для входа используются cookies. При входе через соцсеть Remark42 получает данные профиля. Рядом с комментарием будут видны имя или логин и аватар.'
+      : 'When you open Remark42, its server receives your IP address, the post URL and its title. Sign-in uses cookies. If you sign in through a social network, Remark42 receives profile data. Your name or username and avatar appear alongside your comments.'),
     ru ? 'Опубликованные комментарии и имена авторов видны читателям обеих языковых версий.'
       : 'Readers of both versions can see published comments and display names.',
   ];

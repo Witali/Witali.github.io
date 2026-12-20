@@ -2,7 +2,12 @@ import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import './build.mjs';
+
+if (process.argv.includes('--local-remark42')) {
+  const { startRemark42 } = await import('./dev-remark42.mjs');
+  await startRemark42(process.argv.includes('--social'));
+}
+await import('./build.mjs');
 
 const root = fileURLToPath(new URL('../dist/', import.meta.url));
 const port = Number(process.env.PORT ?? 4173);
