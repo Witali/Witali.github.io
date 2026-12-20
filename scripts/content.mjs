@@ -120,6 +120,14 @@ export function parsePost(source, filename, { mediaPath } = {}) {
     }
   }
   rewriteMedia(tokens);
+  const sources = links(data.sources, filename);
+  for (const { icon } of sources) {
+    if (icon == null) continue;
+    if (!mediaPath || typeof icon !== 'string' || !/^images\/[a-z0-9-]+\.(?:svg|png|webp)$/.test(icon)) {
+      throw new Error(`${filename}: source icons need a post folder and a local images/ path`);
+    }
+    localImages = true;
+  }
   const text = plainText(tokens);
   const sentences = [...new Intl.Segmenter('ru', { granularity: 'sentence' }).segment(text)]
     .filter((item) => item.segment.trim()).length;
@@ -130,7 +138,7 @@ export function parsePost(source, filename, { mediaPath } = {}) {
   }
   return {
     title: data.title.trim(), date, draft: data.draft === true, format, description: data.description?.trim(),
-    tags: [...new Set(data.tags)], sources: links(data.sources, filename),
+    tags: [...new Set(data.tags)], sources, mediaPath,
     videos,
     id: `post-${match[1]}-${match[2]}`, path: `/posts/${match[1]}-${match[2]}.html`, filename, text, sentences, localImages,
     excerptText: plainText(excerptTokens), hasMore: excerptTokens.length < tokens.length,

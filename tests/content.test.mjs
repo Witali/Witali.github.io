@@ -61,6 +61,17 @@ test('automatic excerpts keep whole Markdown blocks and stop before another sect
   assert.equal((post.excerptHtml.match(/<p>/g) ?? []).length, (post.excerptHtml.match(/<\/p>/g) ?? []).length);
 });
 
+test('source icons use only the post’s own images directory, even without inline images', () => {
+  const parse = (icon, mediaPath) => parsePost(source('2026-10-25').replace('tags: [AVR]',
+    `tags: [AVR]\nsources:\n  - label: Project\n    url: https://example.com/\n    icon: ${icon}`),
+  '2026-10-25-entry.md', { mediaPath });
+  assert.equal(parse('images/radio.png', '/assets/post/').localImages, true);
+  assert.throws(() => parse('images/radio.png'), /source icons/);
+  for (const icon of ['images/../outside.svg', 'https://example.com/icon.png', 'images/code.js']) {
+    assert.throws(() => parse(icon, '/assets/post/'), /source icons/);
+  }
+});
+
 test('folder articles resolve images while drafts stay opt-in and cannot masquerade as published posts', async () => {
   const directory = await mkdtemp(path.join(os.tmpdir(), 'blog-folder-posts-'));
   const published = path.join(directory, 'posts');
