@@ -1,5 +1,5 @@
 {
-  "checkedOn": "2026-12-04",
+  "checkedOn": "2026-12-20",
   "repositories": [
     "Witali/MicroMusic",
     "Witali/yoRadio",
@@ -24,7 +24,10 @@
     "stefanrueger/urboot",
     "avrdudes/avrdude",
     "tuklusan/game-and-watch-zx-spectrum",
-    "Witali/Expedition33-JS"
+    "Witali/Expedition33-JS",
+    "ESPARGOS/esp-sdr",
+    "ESPARGOS/esp-web-sdr",
+    "pit711/ESPsoup"
   ],
   "bitbucketRepositories": [
     "rudolff/pic_projects",
