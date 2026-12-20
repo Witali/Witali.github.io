@@ -8,28 +8,67 @@ const source = await readFile(new URL('../assets/comments.js', import.meta.url),
 const config = { repo: 'example/blog', repoId: 'R_Example', category: 'Announcements' };
 const categoryId = 'DIC_Example';
 
-test('comments require a verified repo and a public category ID outside preview', () => {
-  assert.equal(commentsConfig(config, []), null);
-  assert.throws(() => commentsConfig(config, [], categoryId), /verified/);
-  assert.throws(() => commentsConfig(config, [config.repo], 'wrong'), /GISCUS_CATEGORY_ID/);
-  assert.deepEqual(commentsConfig(config, [config.repo], categoryId), { ...config, categoryId });
-  assert.equal(commentsConfig(config, [config.repo], categoryId, true).categoryId, '');
+const env = { GISCUS_CATEGORY_ID: categoryId, REMARK42_URL: 'https://comments.example.org' };
+
+test('only configured and enabled services are used, including in the single-service cases', () => {
+  const site = { discussions: config };
+  const allowed = [config.repo];
+  assert.equal(commentsConfig(site, allowed), null);
+  assert.throws(() => commentsConfig(site, [], env), /verified/);
+  assert.throws(() => commentsConfig(site, allowed, { GISCUS_CATEGORY_ID: 'wrong' }), /GISCUS_CATEGORY_ID/);
+  assert.deepEqual(commentsConfig(site, allowed, { GISCUS_CATEGORY_ID: categoryId }), { github: { ...config, categoryId } });
+  assert.deepEqual(commentsConfig({}, [], { REMARK42_URL: env.REMARK42_URL }), { remark42: { host: env.REMARK42_URL, site: 'blog' } });
+  assert.deepEqual(commentsConfig(site, allowed, env, true), {
+    github: { ...config, categoryId: '' }, remark42: { host: '', site: 'blog' },
+  });
+  const off = { comments: { github: false, remark42: false } };
+  assert.equal(commentsConfig(off, [], { REMARK42_URL: 'invalid', GISCUS_CATEGORY_ID: 'invalid' }, true), null);
+  const onlyGithub = { ...site, comments: { remark42: false } };
+  assert.deepEqual(Object.keys(commentsConfig(onlyGithub, allowed, env, true)), ['github']);
+  assert.throws(() => commentsConfig({ comments: { github: 'false' } }, []), /booleans/);
 });
 
-function browser(url, lang = 'ru', id = categoryId, sessionStorage = new Map()) {
+test('rejects unsafe Remark42 origins, allowing only a local HTTP pair for previews', () => {
+  for (const REMARK42_URL of ['broken', 'http://example.org', 'https://example.org/?x', 'https://example.org/path',
+    'https://user@example.org', 'https://example.org/#fragment', 'http://127.0.0.1:4284']) {
+    assert.throws(() => commentsConfig({}, [], { REMARK42_URL }), /REMARK42_URL/);
+  }
+  assert.throws(() => commentsConfig({}, [], { REMARK42_URL: env.REMARK42_URL, REMARK42_SITE: 'bad/value' }), /REMARK42_SITE/);
+  const local = { comments: { github: false } };
+  const server = { REMARK42_URL: 'http://127.0.0.1:4284', SITE_ORIGIN: 'http://127.0.0.1:4184' };
+  assert.equal(commentsConfig(local, [], server, true).remark42.host, server.REMARK42_URL);
+});
+
+function browser(url, lang = 'ru', id = categoryId, sessionStorage = new Map(), providers = ['github'], preferences = new Map()) {
   const scripts = [];
   const location = new URL(url);
   const history = { replaceState: (_, __, page) => { location.href = page.href; } };
-  const button = { hidden: true, addEventListener(type, fn) { this[type] = fn; } };
-  const status = {};
-  const frame = {};
-  const widget = {
-    dataset: { ...config, categoryId: id, term: 'post-2026-01-04-entry' },
-    querySelector: () => frame,
-  };
+  const control = () => ({
+    hidden: true, addEventListener(type, fn) { this[type] = fn; },
+    setAttribute(key, value) { this[key] = value; }, focus() { this.focused = true; },
+  });
+  const tabs = providers.length > 1 ? providers.map(control) : [];
+  const panels = providers.map(provider => {
+    const button = control();
+    const status = {};
+    const frame = {};
+    const widget = {
+      dataset: provider === 'github' ? { ...config, categoryId: id, term: 'post-2026-01-04-entry' }
+        : { host: env.REMARK42_URL, site: 'blog', thread: 'https://blog.example/en/post.html' },
+      querySelector: () => frame,
+    };
+    return {
+      dataset: { provider }, button, status, frame, widget,
+      querySelector: selector => ({ '#remark42': widget, button, '[role="status"]': status })[selector],
+    };
+  });
   const section = {
     scrollIntoView() { this.scrolled = true; },
-    querySelector: selector => ({ '.giscus': widget, button, '[role="status"]': status })[selector],
+    querySelector: selector => ({
+      '.giscus': panels[providers.indexOf('github')]?.widget, '#remark42': panels[providers.indexOf('remark42')]?.widget,
+      '[role="tablist"]': {},
+    })[selector],
+    querySelectorAll: selector => selector === '[data-provider]' ? panels : tabs,
   };
   const document = {
     documentElement: { lang },
@@ -37,12 +76,71 @@ function browser(url, lang = 'ru', id = categoryId, sessionStorage = new Map()) 
     createElement: () => ({ dataset: {}, remove() {} }),
     head: { append: script => scripts.push(script) },
   };
-  vm.runInNewContext(source, { document, history, location, URL, sessionStorage: {
-    getItem: key => sessionStorage.get(key), setItem: (key, value) => sessionStorage.set(key, value),
-    removeItem: key => sessionStorage.delete(key),
-  } });
-  return { scripts, button, status, frame, section, location };
+  const storage = map => ({
+    getItem: key => map.get(key), setItem: (key, value) => map.set(key, value),
+    removeItem: key => map.delete(key),
+  });
+  const window = {};
+  vm.runInNewContext(source, { document, history, location, URL, window, getComputedStyle: () => ({ fontFamily: 'sans-serif' }),
+    sessionStorage: storage(sessionStorage), localStorage: storage(preferences) });
+  return { ...panels[0], panels, tabs, scripts, section, location, window };
 }
+
+test('switching keeps independent frames mounted and only remembers the selected tab', () => {
+  const prefs = new Map();
+  const open = (url = 'https://blog.example/ru/post.html') => browser(url, 'ru', categoryId, new Map(), ['github', 'remark42'], prefs);
+  const page = open();
+  const [github, remark] = page.tabs;
+  assert.equal(github['aria-selected'], 'true');
+  assert.equal(page.panels[1].hidden, true);
+  github.keydown({ key: 'ArrowRight', preventDefault() {} });
+  assert.ok(remark.focused);
+  assert.equal(page.scripts.length, 0);
+  remark.click();
+  assert.equal(page.window.remark_config.url, 'https://blog.example/en/post.html');
+  assert.equal(page.window.remark_config.locale, 'ru');
+  assert.equal(page.scripts[0].src, env.REMARK42_URL + '/web/embed.mjs');
+  github.click();
+  assert.equal(page.scripts[1].src, 'https://giscus.app/client.js');
+  page.scripts[0].onload();
+  page.scripts[1].onload();
+  assert.ok(page.panels[1].hidden);
+  remark.click();
+  assert.equal(page.panels[1].hidden, false);
+  assert.equal(page.scripts.length, 2);
+  assert.equal(remark.tabIndex, 0);
+  const restored = open();
+  assert.equal(restored.tabs[1]['aria-selected'], 'true');
+  assert.equal(restored.scripts.length, 0);
+  assert.equal(open('https://blog.example/en/post.html#discussion').tabs[0]['aria-selected'], 'true');
+  assert.equal(open('https://blog.example/?giscus=sample').tabs[0]['aria-selected'], 'true');
+  const linked = open('https://blog.example/#remark42__comment-sample');
+  assert.ok(linked.section.scrolled);
+  assert.equal(linked.scripts.length, 0);
+});
+
+test('a failed provider can retry while the other remains usable', () => {
+  const page = browser('https://blog.example/', 'en', categoryId, new Map(), ['github', 'remark42']);
+  page.tabs[1].click();
+  page.scripts[0].onerror();
+  page.tabs[0].click();
+  page.scripts[1].onload();
+  assert.match(page.panels[1].status.textContent, /Try again/);
+  assert.equal(page.status.textContent, '');
+  page.tabs[1].click();
+  assert.match(page.scripts[2].src, /retry=2/);
+  assert.equal(page.window.remark_config.locale, 'en');
+});
+
+test('Remark42 alone needs no GitHub configuration, tabs or storage', () => {
+  const page = browser('https://blog.example/en/post.html', 'en', '', new Map(), ['remark42']);
+  assert.equal(page.scripts.length, 0);
+  page.button.click();
+  assert.equal(page.scripts[0].type, 'module');
+  page.scripts[0].onload();
+  assert.ok(page.button.hidden);
+  assert.equal(page.window.remark_config.site_id, 'blog');
+});
 
 test('loading is explicit, strips query parameters and maps both languages to one strict term', () => {
   for (const lang of ['en', 'ru']) {
@@ -83,7 +181,7 @@ test('previews never contact giscus, even on a sign-in return', () => {
     browser('http://127.0.0.1:4173/?giscus=sample'), browser('https://preview.example/'),
     browser('https://blog.example/', 'ru', ''),
   ]) {
-    page.button.click();
+    assert.ok(page.button.hidden);
     assert.equal(page.scripts.length, 0);
     assert.match(page.status.textContent, /предпросмотр/);
   }

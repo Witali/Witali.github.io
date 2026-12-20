@@ -5,6 +5,10 @@
   "github": "https://github.com/Witali",
   "url": "https://witali.github.io",
   "basePath": "",
+  "comments": {
+    "github": true,
+    "remark42": true
+  },
   "discussions": {
     "repo": "Witali/Witali.github.io",
     "repoId": "R_kgDOVXL1HQ",

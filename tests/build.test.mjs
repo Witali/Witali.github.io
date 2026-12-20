@@ -22,7 +22,7 @@ test('builds both languages, excerpts and stable legacy links, then removes all 
     await writeFile(path.join(fixture, file), content);
   };
   const build = (env, ...flags) => execFileSync(process.execPath, [path.join(fixture, 'scripts/build.mjs'), ...flags], {
-    cwd: fixture, env: { ...process.env, GA4_MEASUREMENT_ID: '', GISCUS_CATEGORY_ID: '', ...env }, stdio: 'pipe',
+    cwd: fixture, env: { ...process.env, GA4_MEASUREMENT_ID: '', GISCUS_CATEGORY_ID: '', REMARK42_URL: '', REMARK42_SITE: '', ...env }, stdio: 'pipe',
   });
   try {
   await write('package.json', '{"type":"module"}');
@@ -58,7 +58,7 @@ test('builds both languages, excerpts and stable legacy links, then removes all 
   const archive = await read('archive.html');
   const article = await read(`posts/${slug}.html`);
   const feed = await read('feed.xml');
-  assert.doesNotMatch(article + feed, /giscus|#comments|comments\.js/i);
+  assert.doesNotMatch(article + feed, /giscus|remark42|#comments|comments\.js/i);
   assert.match(home, /href="\/blog\/ru\/posts\/2026-01-04-entry\.html#comments"/);
   assert.doesNotMatch(home, /article\.html#comments|comments\.js|data-term/);
   assert.match(await read('privacy.html'), /id="comments-privacy"/);
@@ -69,7 +69,7 @@ test('builds both languages, excerpts and stable legacy links, then removes all 
     assert.ok(page.includes(`name="giscus:backlink" content="https://example.com/blog/${language}/posts/2026-01-04-entry.html"`));
     assert.match(page, /src="\/blog\/assets\/comments\.js"/);
     assert.match(page, /href="https:\/\/github\.com\/example\/blog\/discussions\?discussions_q=/);
-    assert.doesNotMatch(page, /giscus\.app|analytics-settings/);
+    assert.doesNotMatch(page, /giscus\.app|analytics-settings|role="tab|remark42/i);
     assert.match(page, language === 'en' ? /Show comments/ : /Показать комментарии/);
   }
   assert.match(home, new RegExp(`href="/blog/ru/posts/${slug}\\.html"`));
@@ -161,7 +161,7 @@ test('builds both languages, excerpts and stable legacy links, then removes all 
     assert.equal(await exists(file), false, `${file} must not survive a normal build`);
   }
   const published = await read('posts/2026-01-04-entry.html');
-  assert.doesNotMatch(published + normalHome + await read('privacy.html'), /giscus|#comments|comments\.js/i);
+  assert.doesNotMatch(published + normalHome + await read('privacy.html'), /giscus|remark42|#comments|comments\.js/i);
   assert.match(published, /Published entry 4/);
   assert.doesNotMatch(published, /Черновик · не опубликован/);
   const landing = await readFile(path.join(fixture, 'dist/index.html'), 'utf8');
@@ -179,7 +179,41 @@ test('builds both languages, excerpts and stable legacy links, then removes all 
   build({ GISCUS_CATEGORY_ID: 'DIC_Example' }, '--preview-comments');
   const preview = await read('en/posts/2026-01-04-entry.html');
   assert.match(preview, /data-category-id=""/);
+  assert.match(preview, /role="tablist"/);
+  assert.match(preview, /data-host=""/);
   assert.doesNotMatch(preview, /DIC_Example|discussions_q|giscus\.app/);
+
+  const site = JSON.parse(await readFile(path.join(fixture, 'site.config.json'), 'utf8'));
+  for (const [github, remark42] of [[true, true], [true, false], [false, true], [false, false]]) {
+    await write('site.config.json', JSON.stringify({ ...site, comments: { github, remark42 } }));
+    build({ INCLUDE_DRAFTS: '1', SITE_BASE_PATH: '/blog', SITE_ORIGIN: 'https://example.com',
+      GISCUS_CATEGORY_ID: 'DIC_Example', REMARK42_URL: 'https://comments.example.org/', REMARK42_SITE: 'posts' });
+    for (const lang of ['ru', 'en']) {
+      const page = await read(`${lang}/posts/2026-01-04-entry.html`);
+      const privacy = await read(`${lang}/privacy.html`);
+      const index = await read(`${lang}/index.html`);
+      const count = Number(github) + Number(remark42);
+      assert.equal(page.includes('role="tablist"'), count === 2);
+      assert.equal((page.match(/role="tab"/g) ?? []).length, count === 2 ? 2 : 0);
+      assert.equal((page.match(/role="tabpanel"/g) ?? []).length, count === 2 ? 2 : 0);
+      assert.equal((page.match(/data-provider=/g) ?? []).length, count);
+      assert.equal(page.includes('giscus:backlink'), github);
+      assert.equal(page.includes('data-term="post-2026-01-04-entry"'), github);
+      assert.equal(page.includes('data-thread="https://example.com/blog/en/posts/2026-01-04-entry.html"'), remark42);
+      assert.equal(page.includes('data-host="https://comments.example.org" data-site="posts"'), remark42);
+      assert.equal(page.includes('comments.js'), count > 0);
+      assert.equal(index.includes('entry.html#comments'), count > 0);
+      assert.equal(privacy.includes('giscus'), github);
+      assert.equal(privacy.includes('Remark42'), remark42);
+      assert.doesNotMatch(await read(`${lang}/posts/${slug}.html`) + await read(`${lang}/feed.xml`), /giscus|remark42|#comments|comments\.js/i);
+      if (count === 2) {
+        assert.match(page, /aria-controls="panel-github"[^>]*>GitHub Discussions<\/button>/);
+        assert.match(page, /aria-controls="panel-remark42"[^>]*>Remark42<\/button>/);
+      } else {
+        assert.doesNotMatch(page, /class="comments-tabs"|aria-labelledby="tab-|class="comments-panel"[^>]* hidden/);
+      }
+    }
+  }
   } finally {
     assert.equal(path.dirname(path.resolve(fixture)), artifacts);
     assert.ok(path.basename(fixture).startsWith('build-test-'));

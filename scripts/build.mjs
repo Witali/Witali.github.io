@@ -24,7 +24,7 @@ const englishPosts = await translatePosts(originalPosts, path.join(root, 'conten
 const englishProjects = translateProjects(originalProjects, projectTranslations, labels);
 const deploymentBasePath = (process.env.SITE_BASE_PATH ?? originalConfig.basePath).replace(/\/$/, '');
 if (deploymentBasePath && !/^\/[a-zA-Z0-9_/-]+$/.test(deploymentBasePath)) throw new Error('SITE_BASE_PATH must be empty or an absolute URL path');
-const comments = commentsConfig(originalConfig.discussions, publicSources.repositories, process.env.GISCUS_CATEGORY_ID, process.argv.includes('--preview-comments'));
+const comments = commentsConfig(originalConfig, publicSources.repositories, process.env, process.argv.includes('--preview-comments'));
 const asset = (file) => `${deploymentBasePath}/assets/${file}`;
 const normalizeLink = (url) => url.replace(/\/$/, '');
 const projectIcons = new Map(originalProjects.flatMap((project) => project.icon ? project.links.map((link) => [normalizeLink(link.url), project.icon]) : []));
@@ -104,7 +104,7 @@ const relativePage = postOnly ? post.path.slice(1) : view === 'home' ? '' : view
 const otherLocale = locale === 'ru' ? 'en' : 'ru';
 const counterpart = !postOnly || (otherLocale === 'en' ? englishPosts : originalPosts).some(item => item.id === post.id);
 const alternateUrl = lang => `${(process.env.SITE_ORIGIN || config.url).replace(/\/$/, '')}${deploymentBasePath}/${lang}/${relativePage}`;
-const discussion = postOnly && !post.draft && comments ? commentsSection(comments, post.id, basePath, t) : '';
+const discussion = postOnly && !post.draft && comments ? commentsSection(comments, post.id, alternateUrl('en'), basePath, t) : '';
 const title = postOnly ? `${post.title} — ${config.title}` : projectsOnly ? `${config.title} — ${t('проекты')}` : privacyOnly ? `${config.title} — ${t('конфиденциальность')}` : `${config.title} — ${t('дневник разработки')}`;
 const description = postOnly ? post.description || post.excerptText.replace(/\s+/g, ' ').slice(0, 200) : config.description;
 return `<!doctype html>
@@ -119,14 +119,15 @@ ${postOnly && post.draft ? '<meta name="robots" content="noindex,nofollow">' : '
 <meta property="og:type" content="${postOnly ? 'article' : 'website'}"><meta property="og:locale" content="${locale === 'ru' ? 'ru_RU' : 'en_US'}"><meta property="og:url" content="${e(pageUrl)}">
 <meta property="og:image" content="${e(new URL(asset('workbench-zx-spectrum.png'), siteUrl).href)}">
 <link rel="stylesheet" href="${asset('styles.css')}">${compact ? '' : `<script src="${asset('journal.js')}" defer></script>`}
-${discussion ? `<meta name="giscus:backlink" content="${e(pageUrl)}"><script src="${asset('comments.js')}" defer></script>` : ''}
+${discussion && comments.github ? `<meta name="giscus:backlink" content="${e(pageUrl)}">` : ''}
+${discussion ? `<script src="${asset('comments.js')}" defer></script>` : ''}
 ${analyticsScript(measurementId, deploymentBasePath, siteUrl)}
 </head><body id="top">
 <a class="skip-link" href="${postOnly ? `#${post.id}` : privacyOnly ? '#privacy' : projectsOnly ? '#projects' : '#journal'}">${postOnly ? t('К статье') : privacyOnly ? t('К тексту') : projectsOnly ? t('К проектам') : t('К записям')}</a>
 <header class="site-header wrap"><a class="brand" href="${compact ? `${basePath}/` : '#top'}"><span class="brand-icon">${codeIcon}</span>${e(config.title)}<span class="brand-dot">.</span></a>
 <nav aria-label="${t('Основная навигация')}"><a${compact ? '' : ' class="current"'} href="${compact ? `${basePath}/#journal` : '#journal'}">${t('Дневник')}</a><a${projectsOnly ? ' class="current" aria-current="page"' : ''} href="${basePath}/projects.html">${t('Проекты')}</a><a href="${compact ? `${basePath}/#about` : '#about'}">${t('Об авторе')}</a><a class="github-link" href="${e(config.github)}">GitHub <span aria-hidden="true">↗</span></a><span class="language-switch" role="group" aria-label="${locale === 'en' ? 'Language' : 'Язык'}">${['en', 'ru'].filter(lang => counterpart || lang === locale).map(lang => `<a href="${deploymentBasePath}/${lang}/${relativePage}" lang="${lang}" hreflang="${lang}"${lang === locale ? ' aria-current="page"' : ''}>${lang.toUpperCase()}</a>`).join('')}</span></nav></header>
 <main class="wrap${postOnly ? ' post-page' : compact ? ' projects-page' : ''}">
-${postOnly ? `<a class="back-to-journal" href="${basePath}/archive.html#${post.id}">← ${t('Все записи')}</a>${renderPost(post, posts.indexOf(post), { full: true })}${discussion}` : privacyOnly ? `<section class="privacy-page prose" id="privacy">${markdown.render(privacyText)}${comments ? commentsPrivacy(t, locale) : ''}</section>` : projectsOnly ? renderProjects() : `
+${postOnly ? `<a class="back-to-journal" href="${basePath}/archive.html#${post.id}">← ${t('Все записи')}</a>${renderPost(post, posts.indexOf(post), { full: true })}${discussion}` : privacyOnly ? `<section class="privacy-page prose" id="privacy">${markdown.render(privacyText)}${comments ? commentsPrivacy(comments, t, locale) : ''}</section>` : projectsOnly ? renderProjects() : `
 <section class="intro" id="about" aria-labelledby="intro-title">
 <div class="intro-copy"><p class="eyebrow"><span class="status-dot"></span>${e(intro.data.eyebrow)}</p><h1 id="intro-title">${e(intro.data.title)}</h1><div class="intro-text prose">${markdown.render(intro.content)}</div><a class="text-link" href="#journal">${t('Что нового на верстаке')} <span aria-hidden="true">↓</span></a></div>
 <figure class="hero"><img src="${asset('workbench-zx-spectrum.png')}" width="1672" height="941" alt="${t('Мастерская в стиле ZX Spectrum: программист, чемодан электроники, кот и ретрокомпьютер')}" fetchpriority="high"><figcaption><span>${t('Код. Паяльник. Ещё одна идея.')}</span><span>${t('Личная территория экспериментов')}</span></figcaption></figure>
