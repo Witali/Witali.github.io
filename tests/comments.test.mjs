@@ -39,7 +39,7 @@ test('rejects unsafe Remark42 origins, allowing only a local HTTP pair for previ
   assert.equal(commentsConfig(local, [], server, true).remark42.host, server.REMARK42_URL);
 });
 
-function browser(url, lang = 'ru', id = categoryId, sessionStorage = new Map(), providers = ['github'], preferences = new Map()) {
+function browser(url, lang = 'ru', id = categoryId, sessionStorage = new Map(), providers = ['github'], preferences = new Map(), host = env.REMARK42_URL) {
   const scripts = [];
   const location = new URL(url);
   const history = { replaceState: (_, __, page) => { location.href = page.href; } };
@@ -54,7 +54,7 @@ function browser(url, lang = 'ru', id = categoryId, sessionStorage = new Map(), 
     const frame = {};
     const widget = {
       dataset: provider === 'github' ? { ...config, categoryId: id, term: 'post-2026-01-04-entry' }
-        : { host: env.REMARK42_URL, site: 'blog', thread: 'https://blog.example/en/post.html' },
+        : { host, site: 'blog', thread: 'https://blog.example/en/post.html' },
       querySelector: () => frame,
     };
     return {
@@ -140,6 +140,26 @@ test('Remark42 alone needs no GitHub configuration, tabs or storage', () => {
   page.scripts[0].onload();
   assert.ok(page.button.hidden);
   assert.equal(page.window.remark_config.site_id, 'blog');
+});
+
+test('local OAuth refresh reloads only the widget and requires an explicit click', () => {
+  const page = browser('http://127.0.0.1:4184/', 'ru', '', new Map(), ['github', 'remark42'], new Map(), 'http://127.0.0.1:4284');
+  const { frame, button } = page.panels[1];
+  let refreshes = 0;
+  Object.defineProperty(frame, 'src', {
+    get: () => 'http://127.0.0.1:4284/web/iframe.html',
+    set: url => { assert.equal(url, frame.src); refreshes++; },
+  });
+  page.tabs[1].click();
+  page.scripts[0].onload();
+  assert.equal(button.disabled, false);
+  assert.equal(button.textContent, 'Обновить после входа');
+  page.tabs[0].click();
+  page.tabs[1].click();
+  assert.equal(refreshes, 0);
+  button.click();
+  assert.equal(refreshes, 1);
+  assert.equal(page.scripts.length, 1);
 });
 
 test('loading is explicit, strips query parameters and maps both languages to one strict term', () => {

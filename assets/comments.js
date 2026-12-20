@@ -64,8 +64,9 @@
     }
 
     let attempt = 0;
+    let previewFrame;
     function load() {
-      if (button.disabled) return;
+      if (button.disabled || previewFrame) return;
       button.disabled = true;
       status.textContent = ru ? 'Загружаем обсуждение…' : 'Loading discussion…';
       const script = document.createElement('script');
@@ -84,13 +85,23 @@
         const frame = widget.querySelector('iframe');
         if (!frame) return script.onerror();
         frame.title = (ru ? 'Комментарии · ' : 'Comments · ') + (isGithub ? 'GitHub Discussions' : 'Remark42');
-        button.hidden = true;
+        if (localRemark) {
+          // Some in-app browsers close the OAuth popup without refocusing the widget.
+          previewFrame = frame;
+          button.textContent = ru ? 'Обновить после входа' : 'Refresh after signing in';
+          button.disabled = false;
+        } else {
+          button.hidden = true;
+        }
         status.textContent = '';
       };
       document.head.append(script);
     }
     button.hidden = false;
-    button.addEventListener('click', load);
+    button.addEventListener('click', () => {
+      if (previewFrame) previewFrame.src = previewFrame.src;
+      else load();
+    });
     loaders.set(provider, load);
   }
 
