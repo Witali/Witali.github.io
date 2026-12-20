@@ -1,7 +1,7 @@
 ---
 title: Что слышит ESP32, пока мы скачиваем файл по Wi-Fi
 date: '2026-12-20'
-draft: true
+draft: false
 format: article
 tags: [ESP32, ESP32-C5, SDR, Wi-Fi, Web Serial, Веб]
 description: Как превратить ESP32 в радиоприёмник, прошить плату прямо из браузера и увидеть в ESP-WebSDR, что происходит в эфире во время загрузки файла.
