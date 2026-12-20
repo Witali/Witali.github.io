@@ -51,7 +51,11 @@ test('builds both languages, excerpts and stable legacy links, then removes all 
   await write(`content/en/posts/${slug}.md`, '---\ntitle: English article\n---\nEnglish introduction.\n\n<!-- more -->\n\n## English continuation\n\n' + 'Details. '.repeat(20));
   // This alias belongs only to the explicit draft preview.
   const draftPath = `drafts/${slug}/index.md`;
-  await write(draftPath, (await readFile(path.join(fixture, draftPath), 'utf8')).replace('tags: [Test]', 'tags: [Test, Expedition33-JS]'));
+  await write(`drafts/${slug}/images/icon.svg`, '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18"/>');
+  await write(draftPath, (await readFile(path.join(fixture, draftPath), 'utf8'))
+    .replace('tags: [Test]', 'tags: [Test, Expedition33-JS]')
+    .replace('label: Material', 'label: Material\n    icon: images/icon.svg')
+    .replace('Introduction.', 'Introduction. [![](images/icon.svg)](https://example.com/)'));
   build({ INCLUDE_DRAFTS: '1', SITE_BASE_PATH: '/blog', SITE_ORIGIN: 'https://example.com' });
   const home = await read('index.html');
   const archive = await read('archive.html');
@@ -86,6 +90,11 @@ test('builds both languages, excerpts and stable legacy links, then removes all 
   assert.match(feed, new RegExp(`<link href="https://example.com/blog/ru/posts/${slug}\\.html"`));
   assert.doesNotMatch(feed, /Continuation/);
   const englishArticle = await read(`en/posts/${slug}.html`);
+  for (const html of [home, archive, article, englishArticle]) {
+    assert.ok(html.includes(`href="https://example.com/material"><img class="project-link-icon" src="/blog/assets/posts/${slug}/images/icon.svg"`));
+  }
+  assert.ok(article.includes(`href="https://example.com/"><img class="project-link-icon" src="/blog/assets/posts/${slug}/images/icon.svg"`));
+  assert.equal(await exists(`assets/posts/${slug}/images/icon.svg`), true);
   assert.match(englishArticle, /<html lang="en">/);
   assert.match(englishArticle, /English continuation/);
   assert.match(englishArticle, /Draft · unpublished/);

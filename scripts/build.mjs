@@ -27,7 +27,13 @@ const asset = (file) => `${deploymentBasePath}/assets/${file}`;
 const normalizeLink = (url) => url.replace(/\/$/, '');
 const projectIcons = new Map(originalProjects.flatMap((project) => project.icon ? project.links.map((link) => [normalizeLink(link.url), project.icon]) : []));
 const iconFilenames = new Set([...projectIcons.values()].map((file) => path.posix.basename(file)));
-const linkIcon = (url) => projectIcons.has(normalizeLink(url)) ? `<img class="project-link-icon" src="${e(asset(projectIcons.get(normalizeLink(url))))}" width="18" height="18" alt="" loading="lazy">` : '';
+const sourceIconPaths = new Set(originalPosts.flatMap(post => post.sources
+  .filter(source => source.icon).map(source => deploymentBasePath + post.mediaPath + source.icon)));
+function linkIcon(url, localIcon) {
+  const projectIcon = projectIcons.get(normalizeLink(url));
+  const src = localIcon || (projectIcon && asset(projectIcon));
+  return src ? `<img class="project-link-icon" src="${e(src)}" width="18" height="18" alt="" loading="lazy">` : '';
+}
 const outputRoot = path.join(root, 'dist');
 if (path.dirname(path.resolve(outputRoot)) !== path.resolve(root) || path.basename(outputRoot) !== 'dist') throw new Error('Unexpected build output');
 await rm(outputRoot, { recursive: true, force: true });
@@ -56,7 +62,7 @@ const postUrl = (post) => new URL(post.path.slice(1), siteUrl).href;
 const postMarkup = (html) => html.replaceAll('src="/assets/', `src="${deploymentBasePath}/assets/`)
   .replaceAll('href="/assets/', `href="${deploymentBasePath}/assets/`)
   .replace(/<img src="([^"]+)"([^>]*)>/g, (tag, src, attributes) =>
-    src.startsWith(`${deploymentBasePath}/assets/`) && iconFilenames.has(path.posix.basename(src)) ?
+    sourceIconPaths.has(src) || (src.startsWith(`${deploymentBasePath}/assets/`) && iconFilenames.has(path.posix.basename(src))) ?
       `<img class="project-link-icon" src="${src}"${attributes}>` : tag);
 const feedMarkup = (post) => postMarkup(post.hasMore ? post.excerptHtml : post.html)
   .replace(/\b(src|href)="([^"]+)"/g, (attribute, name, url) => url.startsWith(`${deploymentBasePath}/assets/`) ?
@@ -68,7 +74,10 @@ function renderPost(post, index, { full = false, catalog = posts } = {}) {
   const truncated = !full && post.hasMore;
   const postHtml = postMarkup(truncated ? post.excerptHtml : post.html);
   const tags = post.tags.map((tag) => `<span class="tag">${e(label(tag))}</span>`).join('');
-  const sources = post.sources.length ? `<div class="sources"><span>${post.format === 'article' ? t('Материалы') : t('Проекты в записи')}</span>${post.sources.map((source) => `<a href="${e(source.url)}">${linkIcon(source.url)}${e(source.label)} <span aria-hidden="true">↗</span></a>`).join('')}</div>` : '';
+  const sources = post.sources.length ? `<div class="sources"><span>${post.format === 'article' ? t('Материалы') : t('Проекты в записи')}</span>${post.sources.map((source) => {
+    const icon = source.icon && deploymentBasePath + post.mediaPath + source.icon;
+    return `<a href="${e(source.url)}">${linkIcon(source.url, icon)}${e(source.label)} <span aria-hidden="true">↗</span></a>`;
+  }).join('')}</div>` : '';
   const footer = post.videos.length || post.sources.length ? `<footer class="entry-footer">${videoLinks(post.videos)}${sources}</footer>` : '';
   const heading = full ? `<h1>${e(post.title)}</h1>` : `<h3><a href="${postHref(post)}">${e(post.title)}</a></h3>`;
   return `${month}<article class="entry${full ? ' entry-full' : ''}" id="${post.id}" data-tags="${e(post.tags.join('|'))}">
