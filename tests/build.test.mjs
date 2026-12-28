@@ -185,12 +185,22 @@ test('builds both languages, excerpts and stable legacy links, then removes all 
   const legacy = await readFile(path.join(fixture, 'dist/posts/2026-01-04-entry.html'), 'utf8');
   assert.match(legacy, /\/ru\/posts\/2026-01-04-entry.html/);
   assert.match(await read('en/posts/2026-01-04-entry.html'), /href="\/ru\/posts\/2026-01-04-entry.html" lang="ru"/);
-  build({ GISCUS_CATEGORY_ID: 'DIC_Example' }, '--preview-comments');
+  build({ INCLUDE_DRAFTS: '1', GISCUS_CATEGORY_ID: 'DIC_Example' }, '--preview-comments');
   const preview = await read('en/posts/2026-01-04-entry.html');
   assert.match(preview, /data-category-id=""/);
   assert.match(preview, /role="tablist"/);
   assert.match(preview, /data-host=""/);
   assert.doesNotMatch(preview, /DIC_Example|discussions_q|giscus\.app/);
+  for (const language of ['ru', 'en']) {
+    const draftPreview = await read(`${language}/posts/${slug}.html`);
+    assert.match(draftPreview, /id="comments"/);
+    assert.ok(draftPreview.includes(`data-term="post-${slug}"`));
+    assert.match(draftPreview, /data-category-id=""/);
+    assert.match(draftPreview, /data-host=""/);
+    assert.doesNotMatch(draftPreview, /DIC_Example|discussions_q|giscus\.app/);
+    assert.ok((await read(`${language}/index.html`)).includes(`${slug}.html#comments`));
+    assert.doesNotMatch(await read(`${language}/feed.xml`), /giscus|remark42|#comments|comments\.js/i);
+  }
 
   const site = JSON.parse(await readFile(path.join(fixture, 'site.config.json'), 'utf8'));
   for (const [github, remark42] of [[true, true], [true, false], [false, true], [false, false]]) {

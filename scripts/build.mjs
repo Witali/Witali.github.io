@@ -24,7 +24,8 @@ const englishPosts = await translatePosts(originalPosts, path.join(root, 'conten
 const englishProjects = translateProjects(originalProjects, projectTranslations, labels);
 const deploymentBasePath = (process.env.SITE_BASE_PATH ?? originalConfig.basePath).replace(/\/$/, '');
 if (deploymentBasePath && !/^\/[a-zA-Z0-9_/-]+$/.test(deploymentBasePath)) throw new Error('SITE_BASE_PATH must be empty or an absolute URL path');
-const comments = commentsConfig(originalConfig, publicSources.repositories, process.env, process.argv.includes('--preview-comments'));
+const previewComments = process.argv.includes('--preview-comments');
+const comments = commentsConfig(originalConfig, publicSources.repositories, process.env, previewComments);
 const asset = (file) => `${deploymentBasePath}/assets/${file}`;
 const normalizeLink = (url) => url.replace(/\/$/, '');
 const projectIcons = new Map(originalProjects.flatMap((project) => project.icon ? project.links.map((link) => [normalizeLink(link.url), project.icon]) : []));
@@ -81,7 +82,7 @@ function renderPost(post, index, { full = false, catalog = posts } = {}) {
     return `<a href="${e(source.url)}">${linkIcon(source.url, icon)}${e(source.label)} <span aria-hidden="true">↗</span></a>`;
   }).join('')}</div>` : '';
   const footer = post.videos.length || post.sources.length ? `<footer class="entry-footer">${videoLinks(post.videos)}${sources}</footer>` : '';
-  const discussion = comments && !full && !post.draft ? commentsLink(postHref(post), t) : '';
+  const discussion = comments && !full && (!post.draft || previewComments) ? commentsLink(postHref(post), t) : '';
   const heading = full ? `<h1>${e(post.title)}</h1>` : `<h3><a href="${postHref(post)}">${e(post.title)}</a></h3>`;
   return `${month}<article class="entry${full ? ' entry-full' : ''}" id="${post.id}" data-tags="${e(post.tags.join('|'))}">
     <div class="entry-date"><time datetime="${post.date}" aria-label="${e(dateLabel(post.date, { day: 'numeric', month: 'long', year: 'numeric' }))}"><span class="day">${dateLabel(post.date, { day: '2-digit' })}</span><span>${dateLabel(post.date, { month: 'short' }).replace('.', '')}</span></time><span class="weekday">${dateLabel(post.date, { weekday: 'short' })}</span></div>
@@ -113,7 +114,7 @@ const relativePage = postOnly ? post.path.slice(1) : view === 'home' ? '' : view
 const otherLocale = locale === 'ru' ? 'en' : 'ru';
 const counterpart = !postOnly || (otherLocale === 'en' ? englishPosts : originalPosts).some(item => item.id === post.id);
 const alternateUrl = lang => `${(process.env.SITE_ORIGIN || config.url).replace(/\/$/, '')}${deploymentBasePath}/${lang}/${relativePage}`;
-const discussion = postOnly && !post.draft && comments ? commentsSection(comments, post.id, alternateUrl('en'), basePath, t) : '';
+const discussion = postOnly && (!post.draft || previewComments) && comments ? commentsSection(comments, post.id, alternateUrl('en'), basePath, t) : '';
 const title = postOnly ? `${post.title} — ${config.title}` : projectsOnly ? `${config.title} — ${t('проекты')}` : privacyOnly ? `${config.title} — ${t('конфиденциальность')}` : `${config.title} — ${t('дневник разработки')}`;
 const description = postOnly ? post.description || post.excerptText.replace(/\s+/g, ' ').slice(0, 200) : config.description;
 return `<!doctype html>
