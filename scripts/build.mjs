@@ -1,6 +1,7 @@
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 import matter from 'gray-matter';
 import { escapeHtml as e, loadPosts, loadProjects, markdown } from './content.mjs';
 import { verifyPublicSources } from './privacy.mjs';
@@ -27,6 +28,10 @@ if (deploymentBasePath && !/^\/[a-zA-Z0-9_/-]+$/.test(deploymentBasePath)) throw
 const previewComments = process.argv.includes('--preview-comments');
 const comments = commentsConfig(originalConfig, publicSources.repositories, process.env, previewComments);
 const asset = (file) => `${deploymentBasePath}/assets/${file}`;
+const themeAssets = ['styles.css', 'palette.css', 'giscus-theme.css', 'comments.js'];
+const themeSources = new Map(await Promise.all(themeAssets.map(async file =>
+  [file, await readFile(path.join(root, 'assets', file), 'utf8')])));
+const themeVersion = createHash('sha256').update([...themeSources.values()].join('\0')).digest('hex').slice(0, 12);
 const normalizeLink = (url) => url.replace(/\/$/, '');
 const projectIcons = new Map(originalProjects.flatMap((project) => project.icon ? project.links.map((link) => [normalizeLink(link.url), project.icon]) : []));
 const iconFilenames = new Set([...projectIcons.values()].map((file) => path.posix.basename(file)));
@@ -42,6 +47,10 @@ if (path.dirname(path.resolve(outputRoot)) !== path.resolve(root) || path.basena
 await rm(outputRoot, { recursive: true, force: true });
 await mkdir(outputRoot, { recursive: true });
 await cp(path.join(root, 'assets'), path.join(outputRoot, 'assets'), { recursive: true });
+for (const file of ['styles.css', 'giscus-theme.css']) {
+  await writeFile(path.join(outputRoot, 'assets', file), themeSources.get(file)
+    .replace("url('./palette.css')", `url('./palette.css?v=${themeVersion}')`));
+}
 for (const locale of ['ru', 'en']) {
 const t = ui(locale);
 const config = locale === 'ru' ? originalConfig : { ...originalConfig, ...JSON.parse(await readFile(path.join(root, 'content/en/site.json'), 'utf8')) };
@@ -128,9 +137,9 @@ ${postOnly && post.draft ? '<meta name="robots" content="noindex,nofollow">' : '
 <meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}">
 <meta property="og:type" content="${postOnly ? 'article' : 'website'}"><meta property="og:locale" content="${locale === 'ru' ? 'ru_RU' : 'en_US'}"><meta property="og:url" content="${e(pageUrl)}">
 <meta property="og:image" content="${e(new URL(asset('workbench-zx-spectrum.png'), siteUrl).href)}">
-<link rel="stylesheet" href="${asset('styles.css')}">${compact ? '' : `<script src="${asset('journal.js')}" defer></script>`}
+<link rel="stylesheet" href="${asset('styles.css')}?v=${themeVersion}">${compact ? '' : `<script src="${asset('journal.js')}" defer></script>`}
 ${discussion && comments.github ? `<meta name="giscus:backlink" content="${e(pageUrl)}">` : ''}
-${discussion ? `<script src="${asset('comments.js')}" defer></script>` : ''}
+${discussion ? `<script src="${asset('comments.js')}?v=${themeVersion}" defer></script>` : ''}
 ${analyticsScript(measurementId, deploymentBasePath, siteUrl)}
 </head><body id="top">
 <a class="skip-link" href="${postOnly ? `#${post.id}` : privacyOnly ? '#privacy' : projectsOnly ? '#projects' : '#journal'}">${postOnly ? t('К статье') : privacyOnly ? t('К тексту') : projectsOnly ? t('К проектам') : t('К записям')}</a>

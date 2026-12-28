@@ -72,7 +72,7 @@ function browser(url, lang = 'ru', id = categoryId, sessionStorage = new Map(), 
   };
   const document = {
     documentElement: { lang },
-    currentScript: { src: 'https://blog.example/journal/assets/comments.js' },
+    currentScript: { src: 'https://blog.example/journal/assets/comments.js?v=abc123' },
     querySelector: selector => selector === '#comments' ? section : { href: 'https://blog.example/en/post.html' },
     createElement: () => ({ dataset: {}, remove() {} }),
     head: { append: script => scripts.push(script) },
@@ -179,7 +179,7 @@ test('loading is explicit, strips query parameters and maps both languages to on
     assert.equal(script.dataset.term, 'post-2026-01-04-entry');
     assert.equal(script.dataset.strict, '1');
     assert.equal(script.dataset.categoryId, categoryId);
-    assert.equal(script.dataset.theme, 'https://blog.example/journal/assets/giscus-theme.css');
+    assert.equal(script.dataset.theme, 'https://blog.example/journal/assets/giscus-theme.css?v=abc123');
     script.onload();
     assert.ok(page.button.hidden);
     assert.equal(page.status.textContent, '');

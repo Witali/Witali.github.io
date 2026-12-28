@@ -4,7 +4,8 @@
   const ru = lang === 'ru';
   const canonical = new URL(document.querySelector('link[rel="canonical"]').href);
   const live = location.protocol === 'https:' && location.origin === canonical.origin;
-  const githubTheme = new URL('giscus-theme.css', document.currentScript.src).href;
+  const githubTheme = new URL('giscus-theme.css', document.currentScript.src);
+  githubTheme.search = new URL(document.currentScript.src).search;
   const github = section.querySelector('.giscus');
   const returnKey = github && 'giscus-return:' + github.dataset.term;
   const choiceKey = 'pogromist.comments.provider';
@@ -25,7 +26,7 @@
     script.crossOrigin = 'anonymous';
     Object.assign(script.dataset, github.dataset, {
       mapping: 'specific', strict: '1', reactionsEnabled: '1',
-      emitMetadata: '0', inputPosition: 'top', theme: githubTheme, lang,
+      emitMetadata: '0', inputPosition: 'top', theme: githubTheme.href, lang,
     });
   }
 

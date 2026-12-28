@@ -41,7 +41,10 @@ test('builds both languages, excerpts and stable legacy links, then removes all 
   await write('content/en/labels.json', '{}');
   await write('content/en/projects.json', '{}');
   await mkdir(path.join(fixture, 'content/projects'), { recursive: true });
-  await write('assets/styles.css', 'body{margin:0}');
+  await write('assets/styles.css', "@import url('./palette.css');body{margin:0}");
+  await write('assets/palette.css', ':root{--paper:#f8f7f3}');
+  await write('assets/giscus-theme.css', "@import url('./palette.css');");
+  await write('assets/comments.js', '// Comment loader fixture');
   for (let day = 1; day <= 4; day++) {
     await write(`content/posts/2026-01-0${day}-entry.md`, `---\ntitle: Entry ${day}\ndate: '2026-01-0${day}'\ntags: [Test, ${day <= 2 ? 'Z80' : 'Intel 8080'}]\n---\nPublished entry ${day}.`);
     await write(`content/en/posts/2026-01-0${day}-entry.md`, `---\ntitle: English entry ${day}\n---\nEnglish published entry ${day}.`);
@@ -71,7 +74,7 @@ test('builds both languages, excerpts and stable legacy links, then removes all 
     assert.match(page, /data-repo="example\/blog" data-repo-id="R_Example"/);
     assert.match(page, /data-category="Announcements" data-category-id="DIC_Example" data-term="post-2026-01-04-entry"/);
     assert.ok(page.includes(`name="giscus:backlink" content="https://example.com/blog/${language}/posts/2026-01-04-entry.html"`));
-    assert.match(page, /src="\/blog\/assets\/comments\.js"/);
+    assert.match(page, /src="\/blog\/assets\/comments\.js\?v=[a-f0-9]{12}"/);
     assert.match(page, /href="https:\/\/github\.com\/example\/blog\/discussions\?discussions_q=/);
     assert.doesNotMatch(page, /giscus\.app|analytics-settings|role="tab|remark42/i);
     assert.match(page, language === 'en' ? /Show comments/ : /Показать комментарии/);
@@ -232,6 +235,20 @@ test('builds both languages, excerpts and stable legacy links, then removes all 
         assert.doesNotMatch(page, /class="comments-tabs"|aria-labelledby="tab-|class="comments-panel"[^>]* hidden/);
       }
     }
+  }
+  // A palette-only edit must also invalidate the embed loader, theme and import.
+  await write('site.config.json', JSON.stringify({ ...site, comments: { github: true, remark42: false } }));
+  const themeEnv = { SITE_BASE_PATH: '/blog', GISCUS_CATEGORY_ID: 'DIC_Example' };
+  build(themeEnv);
+  const beforeTheme = await read('posts/2026-01-04-entry.html');
+  await write('assets/palette.css', ':root{--paper:#f6f5f0}');
+  build(themeEnv);
+  const afterTheme = await read('posts/2026-01-04-entry.html');
+  const version = afterTheme.match(/comments\.js\?v=([a-f0-9]{12})/)[1];
+  assert.notEqual(beforeTheme.match(/comments\.js\?v=([a-f0-9]{12})/)[1], version);
+  assert.ok(afterTheme.includes(`styles.css?v=${version}`));
+  for (const file of ['styles.css', 'giscus-theme.css']) {
+    assert.ok((await read(`assets/${file}`)).includes(`palette.css?v=${version}`));
   }
   } finally {
     assert.equal(path.dirname(path.resolve(fixture)), artifacts);
