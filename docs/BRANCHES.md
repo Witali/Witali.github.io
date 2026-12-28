@@ -1,6 +1,6 @@
 # Branch catalog
 
-This snapshot lists local branches and remote-tracking refs as of 2026-12-28, without fetching. Remote-tracking refs may be stale: the default branch and the tips of both remote branches were last checked against `origin` on 2026-12-20. This catalog does not authorize publication or deployment.
+This snapshot lists local branches and remote-tracking refs as of 2026-12-28, without fetching. The public server's `main` tip was checked on that date and matches the local `origin/main` ref at `748979d`. Other remote-tracking information was last checked against `origin` on 2026-12-20 and may be stale. This catalog does not authorize publication or deployment.
 
 ## Local branches
 
@@ -26,4 +26,4 @@ This snapshot lists local branches and remote-tracking refs as of 2026-12-28, wi
 
 The Intel 8080 CRC article moved from drafts to published posts on 2026-12-04. Its local draft branch was removed on 2026-12-15.
 
-The comment integration was verified locally with all 52 tests, the bilingual draft preview and link checks. GitHub repository metadata checked without authentication on 2026-12-28 still reported Discussions disabled; the giscus application/category setup and publication are separate from this local merge. No branch was deleted, fetched or pushed.
+The comment integration was verified locally with all 52 tests, the bilingual draft preview and link checks. GitHub Discussions and the giscus application/category setup were completed on 2026-12-28 with explicit user authorization; site publication remains pending. No branch was deleted, fetched or pushed.
