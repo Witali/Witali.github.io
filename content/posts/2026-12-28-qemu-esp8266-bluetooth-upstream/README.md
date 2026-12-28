@@ -1,6 +1,6 @@
 # Review and source record
 
-This article is an unapproved local draft dated 2026-12-28. Keep `draft: true` until the user has reviewed and explicitly approved the rendered Russian and English versions. Do not push or deploy it before approval.
+The user reviewed the rendered article and explicitly approved publication on 2026-12-28. The approved text and illustrations were moved from the local draft into published content without editorial changes.
 
 Public visibility was independently verified without authentication using the GitHub repository API on 2026-12-28 for `Witali/QEMU-ESP32` and `espressif/qemu`; both returned `private: false` and `visibility: public`.
 
@@ -19,7 +19,7 @@ Only these public functional results are summarized. Private firmware identities
 
 The QEMU logo in `images/qemu.svg` comes from the public project's `pc-bios/qemu_logo.svg` at the verified snapshot. Its embedded CC BY 3.0 license and public creator/publisher attribution are preserved. The SVG editor's document-name attribute is normalized to the local filename; visible artwork is unchanged.
 
-The English version is `content/en/posts/2026-12-28-qemu-esp8266-bluetooth-upstream.md`; publication metadata is inherited from this draft.
+The English version is `content/en/posts/2026-12-28-qemu-esp8266-bluetooth-upstream.md`; publication metadata is inherited from this article.
 
 ## Requested revision and real gameplay illustration
 

@@ -1,7 +1,7 @@
 ---
 title: 'QEMU-ESP32: ESP8266, Bluetooth и синхронизация с upstream'
 date: '2026-12-28'
-draft: true
+draft: false
 format: article
 tags: [QEMU, ESP32, ESP8266, Bluetooth, Эмуляция]
 description: Экспериментальная модель ESP8266, виртуальные Bluetooth-устройства и перенос изменений Espressif с проверкой существующей периферии.
