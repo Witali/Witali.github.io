@@ -20,3 +20,17 @@ Only these public functional results are summarized. Private firmware identities
 The QEMU logo in `images/qemu.svg` comes from the public project's `pc-bios/qemu_logo.svg` at the verified snapshot. Its embedded CC BY 3.0 license and public creator/publisher attribution are preserved. The SVG editor's document-name attribute is normalized to the local filename; visible artwork is unchanged.
 
 The English version is `content/en/posts/2026-12-28-qemu-esp8266-bluetooth-upstream.md`; publication metadata is inherited from this draft.
+
+## Requested revision and real gameplay illustration
+
+The user requested a shorter, clearer Russian article, a Russian spelling check, and a closing note about I²C/SPI displays (explicitly confirming I²C rather than I²S). The public `README-modular-esp.md` verifies SSD1306 on I²C and ST7789/ILI9341 on SPI.
+
+The user also specifically authorized mentioning the PowerManga port and illustrating it with real gameplay and its separate QEMU button window. Public access to the port repository could not be independently confirmed, so the post links only the original game's public TLK Games page. No port repository URL, private firmware identity, source path, raw log or hardware data appears in the post.
+
+`images/powermanga-qemu.png` contains two complete real graphical-console captures from the same paused QEMU process: the 320×284 game console (including RESET/BOOT/HOLD) and the 768×300 PCF8575 button panel. Both were captured using QMP `screendump` after entering ordinary gameplay with the normal Select key. The image is a lossless arrangement of those captures; the game pixels use integer 2× scaling. No content was generated, redrawn or removed. The screenshot contains the complete HUD, playfield and control panel.
+
+The screenshot session used existing packaged game/QEMU inputs, silent audio, no network, snapshot media and a ten-minute ownership bound. It exited with status zero and all source executable/Flash/SD inputs unchanged. No source build or physical-device operation was performed.
+
+The PowerManga icon is the original game's `images_for_menu_entry/powermanga_32x32.png`; its original sources and graphics are credited to TLK Games and contributors under GNU GPL v3 or later. The public original-game page is linked alongside the icon and in the article text.
+
+Russian spelling was checked locally with nspell 2.1.5 and the Russian Hunspell dictionary `dictionary-ru` 3.0.0, including the title, description, reference labels, image text and body. The final check reports no unknown Russian words. The draft text was not sent to an external spelling service. Manual editing also replaced awkward literal translations and shortened the body from 644 to 333 whitespace-delimited words, including the illustration caption.
