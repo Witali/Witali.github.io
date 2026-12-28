@@ -51,6 +51,12 @@
   "Звук на Z80 без оперативной памяти": "Z80 sound without RAM", "Конвертер MIDI в прошивку": "MIDI to firmware converter",
   "Моя ветка проекта": "My project fork", "Открыть плеер": "Open the player", "Онлайн-плеер": "Online player", "Код и примеры": "Code and examples",
   "Моя ветка QEMU": "My QEMU fork", "Исследование прошивки": "Firmware research", "Разбираемся с устройством консоли": "Exploring the console hardware",
+  "QEMU-ESP32 — моя ветка": "QEMU-ESP32 — my fork",
+  "ESP8266 — результаты интеграции": "ESP8266 — integration results",
+  "ESP8266 — запуск SDK Hello World": "ESP8266 — SDK Hello World bring-up",
+  "Bluetooth — профили устройств": "Bluetooth — device profiles",
+  "BLE-клавиатура — результаты проверки": "BLE keyboard — qualification results",
+  "Синхронизация с Espressif upstream": "Espressif upstream integration",
   "Дополнительные программы": "Additional programs", "Эмулятор pico-286": "pico-286 emulator", "Моя ветка загрузчика": "My bootloader fork",
   "Открыть сайт": "Open the website", "Схемы и моделирование": "Schematics and simulations", "Репозиторий на Bitbucket": "Bitbucket repository",
   "Лаборатория и демо": "Lab and demos", "Проект и исходники": "Project and source code", "Открыть галерею": "Open the gallery", "Открыть лабораторию": "Open the lab", "Демонстрации": "Demos"

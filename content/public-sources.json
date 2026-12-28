@@ -6,6 +6,7 @@
     "Witali/Web-MIDI-Player",
     "Witali/ZX-video",
     "Witali/QEMU-ESP32",
+    "espressif/qemu",
     "Witali/r36sx_disasm",
     "Witali/micronucleus",
     "Witali/power-amp",
