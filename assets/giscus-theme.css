@@ -1,0 +1,86 @@
+@import url('./palette.css');
+
+/* Shared blog palette, mapped to giscus's supported Primer theme variables. */
+main {
+  --color-fg-default: var(--ink);
+  --color-fg-muted: var(--muted);
+  --color-fg-subtle: var(--muted);
+  --color-canvas-default: var(--paper);
+  --color-canvas-overlay: var(--paper);
+  --color-canvas-inset: #efeee7;
+  --color-canvas-subtle: #efeee7;
+  --color-border-default: var(--line);
+  --color-border-muted: var(--line);
+  --color-neutral-muted: #e9eeea;
+  --color-accent-fg: var(--accent);
+  --color-accent-emphasis: var(--accent);
+  --color-accent-muted: #a9bfba;
+  --color-accent-subtle: #e9eeea;
+  --color-btn-text: var(--ink);
+  --color-btn-bg: var(--paper);
+  --color-btn-border: var(--line);
+  --color-btn-shadow: none;
+  --color-btn-inset-shadow: none;
+  --color-btn-hover-bg: #e9eeea;
+  --color-btn-hover-border: var(--accent);
+  --color-btn-active-bg: #e9eeea;
+  --color-btn-active-border: var(--accent);
+  --color-btn-selected-bg: #e9eeea;
+  --color-btn-primary-text: #fff;
+  --color-btn-primary-bg: var(--accent);
+  --color-btn-primary-border: var(--accent);
+  --color-btn-primary-shadow: none;
+  --color-btn-primary-inset-shadow: none;
+  --color-btn-primary-hover-bg: #184444;
+  --color-btn-primary-hover-border: #184444;
+  --color-btn-primary-selected-bg: #184444;
+  --color-btn-primary-selected-shadow: none;
+  --color-btn-primary-disabled-text: #fff;
+  --color-btn-primary-disabled-bg: #7c9692;
+  --color-btn-primary-disabled-border: #7c9692;
+  --color-action-list-item-default-hover-bg: #e9eeea;
+  --color-segmented-control-bg: #efeee7;
+  --color-segmented-control-button-bg: var(--paper);
+  --color-segmented-control-button-selected-border: var(--accent);
+  --color-social-reaction-bg-hover: #e9eeea;
+  --color-social-reaction-bg-reacted-hover: #dce5df;
+  --color-success-fg: var(--accent);
+  --color-attention-fg: #8c5229;
+  --color-attention-muted: #d7bd9d;
+  --color-attention-subtle: #f1e6df;
+  --color-danger-fg: #a53d32;
+  --color-danger-muted: #deb9b1;
+  --color-danger-subtle: #f5e5df;
+  --color-primer-shadow-inset: none;
+  --color-prettylights-syntax-comment: var(--muted);
+  --color-prettylights-syntax-constant: var(--accent);
+  --color-prettylights-syntax-entity: #795b81;
+  --color-prettylights-syntax-storage-modifier-import: var(--ink);
+  --color-prettylights-syntax-entity-tag: var(--accent);
+  --color-prettylights-syntax-keyword: #a53d32;
+  --color-prettylights-syntax-string: #184444;
+  --color-prettylights-syntax-variable: #8c5229;
+  --color-prettylights-syntax-markup-heading: var(--accent);
+  --color-prettylights-syntax-markup-italic: var(--ink);
+  --color-prettylights-syntax-markup-bold: var(--ink);
+  --color-prettylights-syntax-markup-deleted-text: #a53d32;
+  --color-prettylights-syntax-markup-deleted-bg: #f5e5df;
+  --color-prettylights-syntax-markup-inserted-text: var(--accent);
+  --color-prettylights-syntax-markup-inserted-bg: #e9eeea;
+  color-scheme: light;
+  font: 14px/1.75 var(--font);
+}
+
+body { background: var(--paper); }
+.gsc-main { font-family: var(--font); }
+.gsc-comment-box-textarea { font-family: var(--font); font-size: 14px; }
+.gsc-comment-content { font-size: 14px; line-height: 1.85; }
+.gsc-header { font-size: 13px; }
+.gsc-comments-count, .gsc-reactions-count { font-weight: 600; }
+.gsc-comment-author { font-weight: 600; }
+.gsc-comment, .gsc-comment-box { border-radius: 6px; }
+.gsc-comment-box-buttons .btn { border-radius: 5px; font-family: var(--font); font-weight: 600; }
+main a:focus-visible, main button:focus-visible, main summary:focus-visible {
+  outline: 3px solid var(--warm);
+  outline-offset: 3px;
+}

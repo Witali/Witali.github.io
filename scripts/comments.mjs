@@ -70,7 +70,7 @@ function panel(provider, config, postId, thread, tabbed, t) {
     <div class="comments-actions">
       <button type="button" aria-controls="${github ? 'discussion' : 'remark42'}" hidden>${bubble}${t('Показать комментарии')}</button>
       ${search ? `<span>${t('Чтобы ответить, войдите через GitHub.')}</span>` : ''}
-      ${search ? `<a href="${e(search)}">${t('Обсуждение на GitHub')} ↗</a>` : ''}
+      ${search ? `<a href="${e(search)}" title="${t('Редактирование и удаление комментариев доступны на GitHub.')}">${t('Управление комментариями на GitHub')} ↗</a>` : ''}
     </div>
     <p role="status"></p>
     ${widget}

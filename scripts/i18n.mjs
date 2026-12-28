@@ -49,7 +49,8 @@ export function translateProjects(projects, translations, labels) {
 export const englishUi = {
   'Комментарии': 'Comments', 'Показать комментарии': 'Show comments',
   'Как работают комментарии': 'How comments work',
-  'Обсуждение на GitHub': 'View on GitHub',
+  'Управление комментариями на GitHub': 'Manage comments on GitHub',
+  'Редактирование и удаление комментариев доступны на GitHub.': 'Edit and delete comments on GitHub.',
   'В каждом сервисе своё обсуждение, общее для двух языков.': 'Each service has its own discussion, shared by both languages.',
   'У русской и английской версий записи общее обсуждение.': 'The English and Russian versions share this discussion.',
   'Чтобы ответить, войдите через GitHub.': 'Sign in with GitHub to reply.',
