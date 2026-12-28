@@ -26,4 +26,4 @@ This snapshot lists local branches and remote-tracking refs as of 2026-12-28, wi
 
 The Intel 8080 CRC article moved from drafts to published posts on 2026-12-04. Its local draft branch was removed on 2026-12-15.
 
-The comment integration was verified locally with all 52 tests, the bilingual draft preview and link checks. GitHub Discussions and the giscus application/category setup were completed on 2026-12-28 with explicit user authorization; site publication remains pending. No branch was deleted, fetched or pushed.
+The comment integration was verified locally with all 52 tests, the bilingual preview and link checks. GitHub Discussions and the giscus application/category setup were completed on 2026-12-28 with explicit user authorization. The user reviewed and approved publication of the QEMU article and comments note on that date; both are now prepared in `content/posts/`. No branch was deleted or fetched, and this catalog snapshot precedes the authorized publication push.

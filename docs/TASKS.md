@@ -7,7 +7,7 @@
 - The installed application's page confirmed exactly one selected repository. The official giscus configurator accepted the repository and its Announcements category: repository ID `R_kgDOVXL1HQ`, category ID `DIC_kwDOVXL1Hc4DOnmH`.
 - The public Actions repository variable `GISCUS_CATEGORY_ID` was saved and its matching value verified in GitHub. No access token or authentication code is needed in the site build or stored in this repository.
 - Validation: all 52 existing tests passed; the bilingual local preview and link checks passed. Only the GitHub provider is rendered when Remark42 is disabled. No test comment or welcome discussion was posted.
-- Publication: pending review and explicit approval of the new QEMU article and short comments note. GitHub setup does not publish those drafts or authorize pushing their history.
+- Publication: the user reviewed the rendered posts and explicitly approved publishing the QEMU article and short comments note on 2026-12-28, including checking the deployed integration with a temporary test comment and its removal.
 
 ## Expedition33-JS review — 2026-12-04
 
