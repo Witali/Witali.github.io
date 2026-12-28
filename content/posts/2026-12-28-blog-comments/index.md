@@ -1,7 +1,7 @@
 ---
 title: В блоге появились комментарии
 date: '2026-12-28'
-draft: true
+draft: false
 tags: [Блог]
 sources:
   - label: Исходники блога
