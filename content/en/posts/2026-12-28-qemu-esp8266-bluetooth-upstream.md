@@ -9,8 +9,6 @@ I also use this fork while porting [PowerManga](https://linux.tlk.fr/games/Power
 
 ![PowerManga in QEMU: the complete game display and button panel](images/powermanga-qemu.png)
 
-*Captures of both windows from one run, combined without changing their contents.*
-
 <!-- more -->
 
 ## ESP8266: a separate model and the first Hello World
