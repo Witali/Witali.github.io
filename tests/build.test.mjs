@@ -75,7 +75,7 @@ test('builds both languages, excerpts and stable legacy links, then removes all 
     assert.match(page, /data-category="Announcements" data-category-id="DIC_Example" data-term="post-2026-01-04-entry"/);
     assert.ok(page.includes(`name="giscus:backlink" content="https://example.com/blog/${language}/posts/2026-01-04-entry.html"`));
     assert.match(page, /src="\/blog\/assets\/comments\.js\?v=[a-f0-9]{12}"/);
-    assert.match(page, /href="https:\/\/github\.com\/example\/blog\/discussions\?discussions_q=/);
+    assert.doesNotMatch(page, /discussions_q|Управление комментариями|Manage comments/);
     assert.doesNotMatch(page, /giscus\.app|analytics-settings|role="tab|remark42/i);
     assert.match(page, language === 'en' ? /Show comments/ : /Показать комментарии/);
   }

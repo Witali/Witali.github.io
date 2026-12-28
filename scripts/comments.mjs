@@ -57,9 +57,6 @@ const names = { github: 'GitHub Discussions', remark42: 'Remark42' };
 
 function panel(provider, config, postId, thread, tabbed, t) {
   const github = provider === 'github';
-  const search = github && config.categoryId
-    ? `https://github.com/${config.repo}/discussions?discussions_q=${encodeURIComponent(`in:title "${postId}"`)}`
-    : '';
   // Each service keeps its existing, language-independent thread key.
   const widget = github
     ? `<div class="giscus" id="discussion" data-repo="${e(config.repo)}" data-repo-id="${e(config.repoId)}"
@@ -69,8 +66,7 @@ function panel(provider, config, postId, thread, tabbed, t) {
   return `<div class="comments-panel" data-provider="${provider}" id="panel-${provider}" ${attributes}>
     <div class="comments-actions">
       <button type="button" aria-controls="${github ? 'discussion' : 'remark42'}" hidden>${bubble}${t('Показать комментарии')}</button>
-      ${search ? `<span>${t('Чтобы ответить, войдите через GitHub.')}</span>` : ''}
-      ${search ? `<a href="${e(search)}" title="${t('Редактирование и удаление комментариев доступны на GitHub.')}">${t('Управление комментариями на GitHub')} ↗</a>` : ''}
+      ${github && config.categoryId ? `<span>${t('Чтобы ответить, войдите через GitHub.')}</span>` : ''}
     </div>
     <p role="status"></p>
     ${widget}
@@ -105,6 +101,9 @@ export function commentsPrivacy({ github, remark42 }, t, locale) {
     github && (ru
       ? 'При открытии GitHub Discussions браузер загружает giscus. Сервис получает IP-адрес, адрес и описание записи. Читать можно без входа. Для ответа или реакции нужно разрешить giscus действовать от вашего имени на GitHub. После входа виджет сохраняет сеанс в браузере. Выйти можно в самом виджете.'
       : 'Opening GitHub Discussions loads giscus. It receives your IP address, the post URL and its description. You can read without signing in. To reply or react, authorize giscus to act on your behalf on GitHub. The widget saves your session in your browser. You can sign out in the widget.'),
+    github && (ru
+      ? 'Для редактирования или удаления своего комментария нажмите на время публикации рядом с именем автора. Откроется сообщение в GitHub Discussions; после входа выберите нужное действие в меню «⋯» у сообщения.'
+      : 'To edit or delete your own comment, select the timestamp next to the author’s name. This opens the comment in GitHub Discussions; sign in, then choose the action from the comment’s “⋯” menu.'),
     remark42 && (ru
       ? 'При открытии Remark42 сервер получает IP-адрес, адрес и заголовок записи. Для входа используются cookies. При входе через соцсеть Remark42 получает данные профиля. Рядом с комментарием будут видны имя или логин и аватар.'
       : 'When you open Remark42, its server receives your IP address, the post URL and its title. Sign-in uses cookies. If you sign in through a social network, Remark42 receives profile data. Your name or username and avatar appear alongside your comments.'),
