@@ -35,6 +35,9 @@ jobs:
           SITE_BASE_PATH: ${{ steps.pages.outputs.base_path }}
           SITE_ORIGIN: ${{ steps.pages.outputs.origin }}
           GA4_MEASUREMENT_ID: ${{ github.event_name != 'pull_request' && vars.GA4_MEASUREMENT_ID || '' }}
+          GISCUS_CATEGORY_ID: ${{ github.event_name != 'pull_request' && vars.GISCUS_CATEGORY_ID || '' }}
+          REMARK42_URL: ${{ github.event_name != 'pull_request' && vars.REMARK42_URL || '' }}
+          REMARK42_SITE: ${{ github.event_name != 'pull_request' && vars.REMARK42_SITE || '' }}
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name != 'pull_request'
         with:
