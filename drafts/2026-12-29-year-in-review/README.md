@@ -21,7 +21,7 @@ Public Git commit histories confirm work in 2026 for all included repositories. 
 - HLV-codec and LPC Sound Codec Lab: July 22–August 5 notes and their existing public project descriptions; HLV's public August 5 commit confirms the internal-memory playback milestone.
 - DosToEsp and PicoLang: July 21–August 2 notes, including explicit compatibility limits for the former.
 - Image experiments: May 17–July 31 notes and the existing public descriptions of Block Palette Compression and WebGL Image Decode Demo.
-- R36SX / SF3000: May 24 and June 4 notes, plus the existing project description; research and emulator development, without redistributing firmware.
+- R36SX / SF3000: May 24 and June 4 notes, plus the existing project description; research and emulator development, without redistributing firmware. The user explicitly supplied and requested inclusion of the Intel 386 support milestone during review.
 - Expedition33-JS: `content/posts/2026-12-04-expedition33-js-review/index.md`, explicitly an unofficial fan-made battle miniature, not the original game.
 - Power Amp: May and November public notes, described as circuit simulation rather than confirmed physical-hardware results.
 
@@ -29,6 +29,6 @@ The icons are unchanged copies of the existing project icons and the previously 
 
 ## Local validation
 
-The Russian body contains 329 whitespace-separated words after removing Markdown links and markup. It was checked locally using nspell 2.1.5 and dictionary-ru 3.0.0, followed by manual wording review. Seven legitimate terms and dictionary gaps were reviewed explicitly: the binary-size unit, browser-related adjectives, PWM output, samples, internet radio and fan-made work. No unexplained spelling findings remain, and no draft text was sent to a spelling service. The user subsequently clarified the yoRadio achievement as optimization of Opus decoding; this wording is reflected in both languages.
+The Russian body contains 333 whitespace-separated words after removing Markdown links and markup. It was checked locally using nspell 2.1.5 and dictionary-ru 3.0.0, followed by manual wording review. Seven legitimate terms and dictionary gaps were reviewed explicitly: the binary-size unit, browser-related adjectives, PWM output, samples, internet radio and fan-made work. No unexplained spelling findings remain, and no draft text was sent to a spelling service. The user subsequently clarified the yoRadio achievement as optimization of Opus decoding and added the Intel 386 support milestone; both edits are reflected in both languages.
 
 The ordinary build includes 46 published posts in each language and excludes both draft pages. The explicit draft build includes 47 posts in each language; its local link check reports 153 HTML pages, 400 local paths, 1,585 anchors and no failures. No production code changed, so no new tests were added.
