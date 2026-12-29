@@ -2,7 +2,7 @@
 
 The user requested a concise year-end review of their most notable projects. This is an unapproved local draft for 2026-12-29, confirmed against the user's local date in Europe/Budapest. Retain `draft: true` and do not push or deploy the draft before the user has reviewed the rendered result and explicitly approved publication.
 
-The English translation is `content/en/posts/2026-12-29-year-in-review.md` and inherits this draft's publication metadata. The thirteen short entries cover sixteen public projects, combining related tools to keep the review compact. `format: article` and the explicit excerpt marker preserve a short journal preview.
+The English translation is `content/en/posts/2026-12-29-year-in-review.md` and inherits this draft's publication metadata. The thirteen short entries cover sixteen public projects, combining related tools to keep the review compact. A closing paragraph mentions three specifically authorized private adaptations without links. `format: article` and the explicit excerpt marker preserve a short journal preview.
 
 ## Public visibility and dates
 
@@ -25,10 +25,16 @@ Public Git commit histories confirm work in 2026 for all included repositories. 
 - Expedition33-JS: `content/posts/2026-12-04-expedition33-js-review/index.md`, explicitly an unofficial fan-made game focused on one battle, not the original game. During review the user requested natural Russian wording in place of the literal phrase for a battle miniature.
 - Power Amp: May and November public notes, described as circuit simulation rather than confirmed physical-hardware results.
 
-The icons are unchanged copies of the existing project icons and the previously published QEMU logo, with its original embedded attribution and license retained. No new music, playable media, video embeds or screenshots are included. No material from private repositories or conversations is used. The public ESP-SDR projects discussed in December are third-party work and are not presented as the user's own projects.
+The icons are unchanged copies of the existing project icons and the previously published QEMU logo, with its original embedded attribution and license retained. No new music, playable media, video embeds or screenshots are included. The public ESP-SDR projects discussed in December are third-party work and are not presented as the user's own projects.
+
+## Specifically authorized private-project mentions
+
+During review on 2026-12-29, the user explicitly requested a closing mention of the Game & Watch adaptation and PowerManga port without repository links. After a separate question naming possible additional private projects and their purposes, the user authorized only QEMU-WASM. The paragraph is limited to those three names and brief purposes. It contains no private repository addresses, source paths, source code, assets, logs or operational details. No other private project is included or authorized by that choice.
+
+Read-only local project documentation and 2026 Git histories confirm the bounded descriptions: Game & Watch adaptation for ZX Spectrum/TR-DOS, ongoing PowerManga port to ESP32, and QEMU's ESP32/ESP32-C3 WebAssembly port. PowerManga hardware validation remains pending, and the paragraph does not claim a completed physical-device port. This permission covers the specific project mentions; publication of the reviewed post still requires explicit approval.
 
 ## Local validation
 
-The Russian body contains 333 whitespace-separated words after removing Markdown links and markup. It was checked locally using nspell 2.1.5 and dictionary-ru 3.0.0, followed by manual wording review. Seven legitimate terms and dictionary gaps were reviewed explicitly: the binary-size unit, browser-related adjectives, PWM output, samples, internet radio and fan-made work. No unexplained spelling findings remain, and no draft text was sent to a spelling service. The user subsequently clarified the yoRadio achievement as optimization of Opus decoding, added the Intel 386 support milestone and specified that PicoLang is a programming language; these edits are reflected in both languages.
+The initial outline contained 333 whitespace-separated Russian words after the early wording corrections; it was later expanded at the user's request. It was checked locally using nspell 2.1.5 and dictionary-ru 3.0.0, followed by manual wording review. Seven legitimate terms and dictionary gaps were reviewed explicitly: the binary-size unit, browser-related adjectives, PWM output, samples, internet radio and fan-made work. No draft text was sent to a spelling service. The user also clarified the yoRadio achievement as optimization of Opus decoding, added the Intel 386 support milestone and specified that PicoLang is a programming language; these edits are reflected in both languages.
 
 The ordinary build includes 46 published posts in each language and excludes both draft pages. The explicit draft build includes 47 posts in each language; its local link check reports 153 HTML pages, 400 local paths, 1,585 anchors and no failures. No production code changed, so no new tests were added.

@@ -20,3 +20,5 @@ Here are my main projects of 2026, from sound on tiny processors to emulators an
 - **[Expedition33-JS](https://witali.github.io/Expedition33-JS/)** — an unofficial fan-made game with turn-based combat, parrying and procedural graphics, packaged in a **13 KiB ZIP**.
 - **[Power Amp](https://witali.github.io/power-amp/)** — transistor amplifiers with documented schematics and reproducible ngspice simulations of gain, bandwidth and distortion.
 - **[AVR-Cookbook](https://github.com/Witali/AVR-Cookbook)** — **12 standalone AVR optimization recipes** with examples, measurements, and documentation in Russian and English.
+
+Alongside these, I worked on private projects: porting **PowerManga to ESP32**, adapting **Game & Watch for ZX Spectrum/TR-DOS**, and **QEMU-WASM — a browser version of the ESP32 emulator**.
