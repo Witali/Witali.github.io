@@ -50,6 +50,7 @@ body{overflow-anchor:none}
 .entry-full h1{max-width:none;font-size:clamp(29px,3.5vw,43px);line-height:1.2;letter-spacing:-1.1px;margin:20px 0 30px}
 .entry-full .prose{font-size:17px;line-height:1.85}
 .entry-full .prose p{margin-bottom:22px}
+.entry-full .prose li>p:has(+p){margin-bottom:12px}
 .entry-full .prose h2{font-size:28px;letter-spacing:-.6px;margin:42px 0 18px}
 .entry-full .prose h3{font-size:23px;margin:32px 0 16px}
 .entry-full .prose h4{font-size:20px}
