@@ -25,4 +25,4 @@ Here are my main projects of 2026, from sound on tiny processors to emulators an
 - **[Power Amp](https://witali.github.io/power-amp/)** — I studied electronic circuits through amplifier examples, built ngspice models and measured their simulated gain, bandwidth and distortion.
 - **[AVR-Cookbook](https://github.com/Witali/AVR-Cookbook)** — **12 standalone AVR optimization recipes** with examples, measurements, and documentation in Russian and English.
 
-Alongside these, I worked on private projects: porting **PowerManga to ESP32**, adapting **Game & Watch for ZX Spectrum/TR-DOS**, and **QEMU-WASM — a browser version of the ESP32 emulator**.
+Alongside these, I worked on projects that have not yet been published: porting **PowerManga to ESP32**, adapting **Game & Watch for ZX Spectrum/TR-DOS**, and **QEMU-WASM — a browser version of the ESP32 emulator**.
