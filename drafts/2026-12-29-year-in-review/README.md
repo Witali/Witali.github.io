@@ -13,6 +13,8 @@ Public Git commit histories confirm work in 2026 for all included repositories. 
 ## Claim sources
 
 - MicroMusic and AVR-Cookbook: published notes dated 2026-10-18 through 2026-11-27; especially `content/posts/2026-11-17-lpx-spectrum-and-avr.md`. The LPX code-size figures exclude audio data and describe the November milestone, with matching PWM verified in simavr, not a new hardware measurement.
+- MicroMusic review expansion: the user explicitly supplied the ATtiny13 milestones of several melodies and speech lasting up to three seconds, with each melody or phrase in a separate firmware image. The one-KiB Flash limit applies to each image, not to all examples combined. LPX is described separately and is not claimed to run on ATtiny13.
+- LPX purpose and rates were cross-checked against public `Codecs/LPX/01_ACTIVE_Q0_CODEC/README_RU.md`, `Codecs/LPX/SPEECH_4_6_8_PLAN_RU.md` and the speech-4-6-8 report. The user explicitly chose 4–8 kbit/s as the range they found sufficiently intelligible on listening. This is a subjective observation on selected speech examples at 8 kHz mono, not a controlled listening score or a universal quality guarantee. The separately documented 2/3 kbit/s size limits and numerical proxies were not presented as confirmed intelligible speech. No source audio was fetched or played.
 - Z80 Lab: `content/posts/2026-11-27-lpx-and-z80-audio-tools.md`, documenting 55.84 seconds plus the player in 64 KiB ROM on a 20 MHz RAM-less Z80, verified in the emulator.
 - ZX-video: July and September project notes, November 17 photo conversion and November 29 TR-DOS collection. The wording says adaptation, preserving the distinction from the upstream SM5A emulator and original games.
 - QEMU: `content/posts/2026-12-28-qemu-esp8266-bluetooth-upstream/index.md`, with the ESP8266 support explicitly experimental and Bluetooth described as virtual devices for firmware testing.
@@ -36,5 +38,7 @@ Read-only local project documentation and 2026 Git histories confirm the bounded
 ## Local validation
 
 The initial outline contained 333 whitespace-separated Russian words after the early wording corrections; it was later expanded at the user's request. It was checked locally using nspell 2.1.5 and dictionary-ru 3.0.0, followed by manual wording review. Seven legitimate terms and dictionary gaps were reviewed explicitly: the binary-size unit, browser-related adjectives, PWM output, samples, internet radio and fan-made work. No draft text was sent to a spelling service. The user also clarified the yoRadio achievement as optimization of Opus decoding, added the Intel 386 support milestone and specified that PicoLang is a programming language; these edits are reflected in both languages.
+
+After the MicroMusic and private-project additions, the Russian body contains 422 words. The additional dictionary gaps for web players, PC, mono and non-public work were reviewed as legitimate Russian terms and forms.
 
 The ordinary build includes 46 published posts in each language and excludes both draft pages. The explicit draft build includes 47 posts in each language; its local link check reports 153 HTML pages, 400 local paths, 1,585 anchors and no failures. No production code changed, so no new tests were added.

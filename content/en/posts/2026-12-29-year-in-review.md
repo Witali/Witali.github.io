@@ -7,7 +7,11 @@ Here are my main projects of 2026, from sound on tiny processors to emulators an
 
 <!-- more -->
 
-- **[![](images/micromusic.svg) MicroMusic](https://witali.github.io/MicroMusic/)** — music and speech on AVR and Intel 8080, browser players and an LPX converter; in November, I reduced the ATtiny88 LPX player code **from 5,409 to 3,583 bytes excluding audio data**, preserving exact PWM output in simavr.
+- **[![](images/micromusic.svg) MicroMusic](https://witali.github.io/MicroMusic/)** — music and speech on AVR and Intel 8080, web players and converters; several melodies and speech phrases of **up to three seconds** fit in the **ATtiny13’s 1 KiB of Flash**, each in a separate firmware image.
+
+  Separately, I developed **LPX**, a codec for storing voice prompts and playing recorded speech on memory-constrained AVR devices. Audio is compressed beforehand on a PC or in the browser; on selected speech examples, **4–8 kbit/s at 8 kHz mono** gave sufficiently intelligible speech.
+
+  In November, I reduced the ATtiny88 LPX player code **from 5,409 to 3,583 bytes excluding audio data**, preserving exact PWM output in simavr.
 - **[![](images/z80-lab.svg) Z80 Lab](https://rudolff.bitbucket.io/)** — a tester, emulator and audio firmware for a Z80 without RAM: **55.84 seconds of speech plus the player fit in 64 KiB of ROM**, with a complete emulator run verified at 20 MHz.
 - **[![](images/zx-video.svg) ZX-video](https://witali.github.io/ZX-video/)** — video and sound for the Spectrum 128, a photo converter producing a real 256×192 screen, and **18 Elektronika games adapted for TR-DOS**.
 - **[![](images/qemu.svg) QEMU-ESP32](https://github.com/Witali/QEMU-ESP32)** — I developed my emulator fork with peripheral models, I²C and SPI displays, experimental ESP8266 support and virtual Bluetooth devices for firmware testing.

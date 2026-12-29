@@ -9,6 +9,8 @@ sources:
   - label: MicroMusic
     url: https://witali.github.io/MicroMusic/
     icon: images/micromusic.svg
+  - label: LPX — речевые профили 4/6/8 кбит/с
+    url: https://github.com/Witali/MicroMusic/blob/main/Codecs/LPX/research/speech-4-6-8-2026-10-26/README.md
   - label: Z80 Lab
     url: https://rudolff.bitbucket.io/
     icon: images/z80-lab.svg
@@ -49,7 +51,11 @@ sources:
 
 <!-- more -->
 
-- **[![](images/micromusic.svg) MicroMusic](https://witali.github.io/MicroMusic/)** — музыка и речь на AVR и Intel 8080, браузерные плееры и конвертер LPX; в ноябре сократил код LPX-плеера для ATtiny88 **с 5409 до 3583 байт без аудиоданных**, сохранив точный ШИМ-вывод в simavr.
+- **[![](images/micromusic.svg) MicroMusic](https://witali.github.io/MicroMusic/)** — музыка и речь на AVR и Intel 8080, веб-плееры и конвертеры; на **ATtiny13 с 1 КиБ Flash** удалось уместить несколько мелодий и речевые фразы **до трёх секунд**, каждую в отдельной прошивке.
+
+  Отдельно развивал **LPX** — кодек для хранения голосовых подсказок и воспроизведения записанной речи на AVR с небольшим запасом памяти. Звук заранее сжимается на ПК или в браузере; на выбранных речевых примерах получилась достаточно разборчивая речь при **4–8 кбит/с (моно, 8 кГц)**.
+
+  В ноябре сократил код LPX-плеера для ATtiny88 **с 5409 до 3583 байт без аудиоданных**, сохранив точный ШИМ-вывод в simavr.
 - **[![](images/z80-lab.svg) Z80 Lab](https://rudolff.bitbucket.io/)** — тестер, эмулятор и звуковые прошивки для Z80 без оперативной памяти: **55,84 секунды речи вместе с плеером поместились в 64 КиБ ПЗУ**, полный прогон проверен в эмуляторе при 20 МГц.
 - **[![](images/zx-video.svg) ZX-video](https://witali.github.io/ZX-video/)** — видео и звук для Spectrum 128, конвертер фотографий в настоящий экран 256×192 и адаптация **18 игр «Электроника» для TR-DOS**.
 - **[![](images/qemu.svg) QEMU-ESP32](https://github.com/Witali/QEMU-ESP32)** — развивал свою ветку эмулятора с моделями периферии, дисплеями I²C и SPI, экспериментальной поддержкой ESP8266 и виртуальными Bluetooth-устройствами для проверки прошивок.
