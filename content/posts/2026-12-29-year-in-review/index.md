@@ -33,8 +33,6 @@ sources:
     url: https://github.com/Witali/yoRadio/blob/main/docs/ESP8266_OPUS_NATIVE.md
   - label: HLV-codec
     url: https://github.com/Witali/HLV-codec
-  - label: LPC Sound Codec Lab
-    url: https://witali.github.io/LPC-sound-codec/
   - label: DosToEsp
     url: https://github.com/Witali/DosToEsp
   - label: PicoLang
@@ -69,10 +67,12 @@ sources:
 - **[yoRadio](https://github.com/Witali/yoRadio)** — развивал свою ветку интернет-радио и прошивки **без внешнего ЦАП**: с выводом звука через встроенный DAC на ESP32 или PDM. На **ESP32-C3** запустил прошивку со **стереовыходом PDM на двух GPIO модуля**, с простыми RC-фильтрами перед усилителем. Эта сборка поддерживает **MP3, AAC-LC, HE-AAC, HE-AAC v2, FLAC, Ogg Vorbis и Ogg Opus**. Также оптимизировал декодирование формата Opus и проверял восстановление Wi-Fi и воспроизведения после сетевых сбоев.
 
   На **ESP8266** тоже запустил **MP3, AAC-LC и экспериментальный Ogg Opus**. Из-за ограничений памяти в этой прошивке оставил **только HTTP**: TLS не включается, HTTPS-потоки отклоняются; непрерывное воспроизведение, особенно Opus, ещё требует доработки.
-- **[HLV-codec](https://github.com/Witali/HLV-codec)** и **[LPC Sound Codec Lab](https://witali.github.io/LPC-sound-codec/)** — две лаборатории кодеков: видео со звуком во внутренней оперативной памяти ESP32 и сравнение способов сжатия аудио в браузере.
+- **[HLV-codec](https://github.com/Witali/HLV-codec)** — лаборатория видеокодеков для **обычного ESP32 без PSRAM**. В одном плеере собрал HLV, экспериментальный BPV и ограниченные профили MJPEG, DivX 3, MPEG-1, H.263 и MPEG-4 Simple Profile. Видео читается с microSD и выводится на SPI-дисплей 320×240, звук — через PDM.
+
+  Чтобы уложиться во внутреннюю оперативную память, использовал компактное хранение опорных кадров, потоковое чтение и вывод изображения полосами вместо полного RGB-кадра. В репозитории также есть конвертеры, плеер для Windows и тесты для сравнения качества, скорости и расхода памяти.
 - **[DosToEsp](https://github.com/Witali/DosToEsp)** и **[PicoLang](https://github.com/Witali/picolang)** — экспериментальный перевод поддерживаемых DOS-программ с 8086 на ESP32 и собственный язык программирования с первыми примерами для DOS и ZX Spectrum.
 - **[Block Palette Compression](https://witali.github.io/block-palette-compression/)** и **[WebGL Image Decode Demo](https://witali.github.io/webgl-example/)** — эксперименты с блочными палитрами, DCT, сжатием изображений и декодированием на GPU, которые можно посмотреть в браузере.
-- **[R36SX / SF3000](https://github.com/Witali/r36sx_disasm)** — исследование прошивки портативной консоли, собственные программы и доработка эмулятора Pico-286 для этой платформы, включая поддержку Intel 386.
+- **[R36SX / SF3000](https://github.com/Witali/r36sx_disasm)** — исследование прошивки портативной консоли и собственные программы для неё: **Tiny MC** — файловый менеджер и лончер со встроенным просмотром текста и hex-дампов; **терминал Linux** с экранной клавиатурой и поддержкой USB-клавиатур; игра **Pong** и тест кнопок и звука **Button Demo**. Также доработал эмулятор **Pico-286**, включая поддержку **Intel 386**, экранную клавиатуру и настройку кнопок для DOS-программ.
 - **[Expedition33-JS](https://witali.github.io/Expedition33-JS/)** — неофициальная фанатская игра с пошаговым боем, парированием и процедурной графикой, упакованная в **ZIP размером 13 КиБ**.
 - **[Power Amp](https://witali.github.io/power-amp/)** — на примере усилителей изучал электронные схемы, строил модели в ngspice и снимал их характеристики в симуляции: усиление, полосу пропускания и искажения.
 - **[AVR-Cookbook](https://github.com/Witali/AVR-Cookbook)** — **12 самостоятельных рецептов оптимизации AVR** с примерами, измерениями и документацией на русском и английском.
