@@ -1,6 +1,9 @@
 {
   "Итоги года": "Year in review",
   "LPX — речевые профили 4/6/8 кбит/с": "LPX — 4/6/8 kbit/s speech profiles",
+  "yoRadio — стереовыход PDM на ESP32-C3": "yoRadio — ESP32-C3 stereo PDM output",
+  "ESP32-C3 — поддерживаемые кодеки": "ESP32-C3 — supported codecs",
+  "yoRadio — кодеки и ограничения ESP8266": "yoRadio — ESP8266 codecs and limitations",
   "Ассемблер": "Assembly", "Оптимизация": "Optimization", "Игры": "Games", "Веб": "Web", "Графика": "Graphics", "Аудио": "Audio", "Музыка": "Music", "Сжатие": "Compression", "Электроника": "Elektronika", "Речь": "Speech", "Эмуляция": "Emulation", "Аналоговое железо": "Analog hardware", "Загрузчики": "Bootloaders", "Видео": "Video", "Иллюстрации": "Illustrations", "Реверс-инжиниринг": "Reverse engineering",
   "ESP-SDR — как устроен приёмник": "How the ESP-SDR receiver works",
   "Прошить плату": "Flash the board",

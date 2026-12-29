@@ -25,6 +25,12 @@ sources:
     icon: images/web-midi-player.svg
   - label: yoRadio
     url: https://github.com/Witali/yoRadio
+  - label: yoRadio — стереовыход PDM на ESP32-C3
+    url: https://github.com/Witali/yoRadio/blob/main/docs/ESP32-C3-0.42-OLED.md
+  - label: ESP32-C3 — поддерживаемые кодеки
+    url: https://github.com/Witali/yoRadio/blob/main/docs/ESP32C3_PRODUCTION_ACCEPTANCE_20261015.md
+  - label: yoRadio — кодеки и ограничения ESP8266
+    url: https://github.com/Witali/yoRadio/blob/main/docs/ESP8266_OPUS_NATIVE.md
   - label: HLV-codec
     url: https://github.com/Witali/HLV-codec
   - label: LPC Sound Codec Lab
@@ -60,7 +66,9 @@ sources:
 - **[![](images/zx-video.svg) ZX-video](https://witali.github.io/ZX-video/)** — видео и звук для Spectrum 128, конвертер фотографий в настоящий экран 256×192 и адаптация **18 игр «Электроника» для TR-DOS**.
 - **[![](images/qemu.svg) QEMU-ESP32](https://github.com/Witali/QEMU-ESP32)** — развивал свою ветку эмулятора с моделями периферии, дисплеями I²C и SPI, экспериментальной поддержкой ESP8266 и виртуальными Bluetooth-устройствами для проверки прошивок.
 - **[![](images/web-midi-player.svg) Web MIDI Player](https://witali.github.io/Web-MIDI-Player/)** — браузерный MIDI-плеер с SoundFont и ядром на WebAssembly, отложенной загрузкой сэмплов, перемоткой и установкой как PWA.
-- **[yoRadio](https://github.com/Witali/yoRadio)** — в своей ветке интернет-радио добавлял поддержку плат и экранов, оптимизировал декодирование формата Opus и проверял восстановление Wi-Fi и воспроизведения после сетевых сбоев.
+- **[yoRadio](https://github.com/Witali/yoRadio)** — развивал свою ветку интернет-радио и прошивки **без внешнего ЦАП**: с выводом звука через встроенный DAC на ESP32 или PDM. На **ESP32-C3** запустил прошивку со **стереовыходом PDM на двух GPIO модуля**, с простыми RC-фильтрами перед усилителем. Эта сборка поддерживает **MP3, AAC-LC, HE-AAC, HE-AAC v2, FLAC, Ogg Vorbis и Ogg Opus**. Также оптимизировал декодирование формата Opus и проверял восстановление Wi-Fi и воспроизведения после сетевых сбоев.
+
+  На **ESP8266** тоже запустил **MP3, AAC-LC и экспериментальный Ogg Opus**. Из-за ограничений памяти в этой прошивке оставил **только HTTP**: TLS не включается, HTTPS-потоки отклоняются; непрерывное воспроизведение, особенно Opus, ещё требует доработки.
 - **[HLV-codec](https://github.com/Witali/HLV-codec)** и **[LPC Sound Codec Lab](https://witali.github.io/LPC-sound-codec/)** — две лаборатории кодеков: видео со звуком во внутренней оперативной памяти ESP32 и сравнение способов сжатия аудио в браузере.
 - **[DosToEsp](https://github.com/Witali/DosToEsp)** и **[PicoLang](https://github.com/Witali/picolang)** — экспериментальный перевод поддерживаемых DOS-программ с 8086 на ESP32 и собственный язык программирования с первыми примерами для DOS и ZX Spectrum.
 - **[Block Palette Compression](https://witali.github.io/block-palette-compression/)** и **[WebGL Image Decode Demo](https://witali.github.io/webgl-example/)** — эксперименты с блочными палитрами, DCT, сжатием изображений и декодированием на GPU, которые можно посмотреть в браузере.
