@@ -59,6 +59,6 @@ sources:
 - **[DosToEsp](https://github.com/Witali/DosToEsp)** и **[PicoLang](https://github.com/Witali/picolang)** — экспериментальный перевод поддерживаемых DOS-программ с 8086 на ESP32 и собственный язык с первыми примерами для DOS и ZX Spectrum.
 - **[Block Palette Compression](https://witali.github.io/block-palette-compression/)** и **[WebGL Image Decode Demo](https://witali.github.io/webgl-example/)** — эксперименты с блочными палитрами, DCT, сжатием изображений и декодированием на GPU, которые можно посмотреть в браузере.
 - **[R36SX / SF3000](https://github.com/Witali/r36sx_disasm)** — исследование прошивки портативной консоли, собственные программы и доработка эмулятора Pico-286 для этой платформы, включая поддержку Intel 386.
-- **[Expedition33-JS](https://witali.github.io/Expedition33-JS/)** — неофициальная фанатская боевая миниатюра с пошаговыми решениями, парированием и процедурной графикой, упакованная в **ZIP размером 13 КиБ**.
+- **[Expedition33-JS](https://witali.github.io/Expedition33-JS/)** — неофициальная фанатская игра с пошаговым боем, парированием и процедурной графикой, упакованная в **ZIP размером 13 КиБ**.
 - **[Power Amp](https://witali.github.io/power-amp/)** — транзисторные усилители с оформленными схемами и воспроизводимыми расчётами усиления, полосы пропускания и искажений в ngspice.
 - **[AVR-Cookbook](https://github.com/Witali/AVR-Cookbook)** — **12 самостоятельных рецептов оптимизации AVR** с примерами, измерениями и документацией на русском и английском.

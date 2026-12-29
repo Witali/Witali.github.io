@@ -17,6 +17,6 @@ Here are my main projects of 2026, from sound on tiny processors to emulators an
 - **[DosToEsp](https://github.com/Witali/DosToEsp)** and **[PicoLang](https://github.com/Witali/picolang)** — experimental translation of supported 8086 DOS programs to ESP32, and my own language with early examples for DOS and ZX Spectrum.
 - **[Block Palette Compression](https://witali.github.io/block-palette-compression/)** and **[WebGL Image Decode Demo](https://witali.github.io/webgl-example/)** — browser experiments with block palettes, DCT, image compression and GPU decoding.
 - **[R36SX / SF3000](https://github.com/Witali/r36sx_disasm)** — research into the handheld’s firmware, custom programs and improvements to the Pico-286 emulator for this platform, including Intel 386 support.
-- **[Expedition33-JS](https://witali.github.io/Expedition33-JS/)** — an unofficial fan-made battle miniature with turn-based choices, parrying and procedural graphics, packaged in a **13 KiB ZIP**.
+- **[Expedition33-JS](https://witali.github.io/Expedition33-JS/)** — an unofficial fan-made game with turn-based combat, parrying and procedural graphics, packaged in a **13 KiB ZIP**.
 - **[Power Amp](https://witali.github.io/power-amp/)** — transistor amplifiers with documented schematics and reproducible ngspice simulations of gain, bandwidth and distortion.
 - **[AVR-Cookbook](https://github.com/Witali/AVR-Cookbook)** — **12 standalone AVR optimization recipes** with examples, measurements, and documentation in Russian and English.
