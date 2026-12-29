@@ -1,4 +1,5 @@
 {
+  "Итоги года": "Year in review",
   "Ассемблер": "Assembly", "Оптимизация": "Optimization", "Игры": "Games", "Веб": "Web", "Графика": "Graphics", "Аудио": "Audio", "Музыка": "Music", "Сжатие": "Compression", "Электроника": "Elektronika", "Речь": "Speech", "Эмуляция": "Emulation", "Аналоговое железо": "Analog hardware", "Загрузчики": "Bootloaders", "Видео": "Video", "Иллюстрации": "Illustrations", "Реверс-инжиниринг": "Reverse engineering",
   "ESP-SDR — как устроен приёмник": "How the ESP-SDR receiver works",
   "Прошить плату": "Flash the board",

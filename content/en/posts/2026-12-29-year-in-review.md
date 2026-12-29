@@ -1,0 +1,22 @@
+---
+title: '2026 in review: my main projects'
+description: Sound without RAM, emulators, compact codecs and a game in 13 KiB — a short review of the main projects I worked on in 2026.
+---
+
+Here are my main projects of 2026, from sound on tiny processors to emulators and browser games.
+
+<!-- more -->
+
+- **[![](images/micromusic.svg) MicroMusic](https://witali.github.io/MicroMusic/)** — music and speech on AVR and Intel 8080, browser players and an LPX converter; in November, I reduced the ATtiny88 LPX player code **from 5,409 to 3,583 bytes excluding audio data**, preserving exact PWM output in simavr.
+- **[![](images/z80-lab.svg) Z80 Lab](https://rudolff.bitbucket.io/)** — a tester, emulator and audio firmware for a Z80 without RAM: **55.84 seconds of speech plus the player fit in 64 KiB of ROM**, with a complete emulator run verified at 20 MHz.
+- **[![](images/zx-video.svg) ZX-video](https://witali.github.io/ZX-video/)** — video and sound for the Spectrum 128, a photo converter producing a real 256×192 screen, and **18 Elektronika games adapted for TR-DOS**.
+- **[![](images/qemu.svg) QEMU-ESP32](https://github.com/Witali/QEMU-ESP32)** — I developed my emulator fork with peripheral models, I²C and SPI displays, experimental ESP8266 support and virtual Bluetooth devices for firmware testing.
+- **[![](images/web-midi-player.svg) Web MIDI Player](https://witali.github.io/Web-MIDI-Player/)** — a browser MIDI player with SoundFont and a WebAssembly core, on-demand sample loading, seeking and PWA installation.
+- **[yoRadio](https://github.com/Witali/yoRadio)** — in my internet-radio fork, I added board and display support, optimized Opus and tested recovery of Wi-Fi and playback after network failures.
+- **[HLV-codec](https://github.com/Witali/HLV-codec)** and **[LPC Sound Codec Lab](https://witali.github.io/LPC-sound-codec/)** — two codec labs covering video with audio in the ESP32’s internal RAM and browser comparisons of audio compression methods.
+- **[DosToEsp](https://github.com/Witali/DosToEsp)** and **[PicoLang](https://github.com/Witali/picolang)** — experimental translation of supported 8086 DOS programs to ESP32, and my own language with early examples for DOS and ZX Spectrum.
+- **[Block Palette Compression](https://witali.github.io/block-palette-compression/)** and **[WebGL Image Decode Demo](https://witali.github.io/webgl-example/)** — browser experiments with block palettes, DCT, image compression and GPU decoding.
+- **[R36SX / SF3000](https://github.com/Witali/r36sx_disasm)** — research into the handheld’s firmware, custom programs and improvements to the Pico-286 emulator for this platform.
+- **[Expedition33-JS](https://witali.github.io/Expedition33-JS/)** — an unofficial fan-made battle miniature with turn-based choices, parrying and procedural graphics, packaged in a **13 KiB ZIP**.
+- **[Power Amp](https://witali.github.io/power-amp/)** — transistor amplifiers with documented schematics and reproducible ngspice simulations of gain, bandwidth and distortion.
+- **[AVR-Cookbook](https://github.com/Witali/AVR-Cookbook)** — **12 standalone AVR optimization recipes** with examples, measurements, and documentation in Russian and English.

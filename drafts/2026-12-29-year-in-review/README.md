@@ -1,0 +1,34 @@
+# Review and source record
+
+The user requested a concise year-end review of their most notable projects. This is an unapproved local draft for 2026-12-29, confirmed against the user's local date in Europe/Budapest. Retain `draft: true` and do not push or deploy the draft before the user has reviewed the rendered result and explicitly approved publication.
+
+The English translation is `content/en/posts/2026-12-29-year-in-review.md` and inherits this draft's publication metadata. The thirteen short entries cover sixteen public projects, combining related tools to keep the review compact. `format: article` and the explicit excerpt marker preserve a short journal preview.
+
+## Public visibility and dates
+
+Without authentication, the GitHub repository API returned `private: false` on 2026-12-29 for `Witali/MicroMusic`, `Witali/ZX-video`, `Witali/Web-MIDI-Player`, `Witali/QEMU-ESP32`, `Witali/yoRadio`, `Witali/HLV-codec`, `Witali/DosToEsp`, `Witali/block-palette-compression`, `Witali/webgl-example`, `Witali/Expedition33-JS`, `Witali/r36sx_disasm`, `Witali/picolang`, `Witali/power-amp`, `Witali/LPC-sound-codec` and `Witali/AVR-Cookbook`. The unauthenticated Bitbucket API returned `is_private: false` for `rudolff/z80-tester`, the source of Z80 Lab. All nine linked project/demo websites returned HTTP 200 to HEAD requests; no demo audio or video was fetched.
+
+Public Git commit histories confirm work in 2026 for all included repositories. Repository creation dates were not used as development start dates. The blog's local Git history confirms the dates of the previously published source notes, including the November 17 and 27 measurements, December 4 game review and December 28 QEMU article. Links in the post point to project pages or repositories, without individual commit links.
+
+## Claim sources
+
+- MicroMusic and AVR-Cookbook: published notes dated 2026-10-18 through 2026-11-27; especially `content/posts/2026-11-17-lpx-spectrum-and-avr.md`. The LPX code-size figures exclude audio data and describe the November milestone, with matching PWM verified in simavr, not a new hardware measurement.
+- Z80 Lab: `content/posts/2026-11-27-lpx-and-z80-audio-tools.md`, documenting 55.84 seconds plus the player in 64 KiB ROM on a 20 MHz RAM-less Z80, verified in the emulator.
+- ZX-video: July and September project notes, November 17 photo conversion and November 29 TR-DOS collection. The wording says adaptation, preserving the distinction from the upstream SM5A emulator and original games.
+- QEMU: `content/posts/2026-12-28-qemu-esp8266-bluetooth-upstream/index.md`, with the ESP8266 support explicitly experimental and Bluetooth described as virtual devices for firmware testing.
+- Web MIDI Player: October 19–25 notes and the existing public project description.
+- yoRadio: August 14, September 14 and October 24–25 public notes; explicitly a fork. No excluded project or private board details are carried over.
+- HLV-codec and LPC Sound Codec Lab: July 22–August 5 notes and their existing public project descriptions; HLV's public August 5 commit confirms the internal-memory playback milestone.
+- DosToEsp and PicoLang: July 21–August 2 notes, including explicit compatibility limits for the former.
+- Image experiments: May 17–July 31 notes and the existing public descriptions of Block Palette Compression and WebGL Image Decode Demo.
+- R36SX / SF3000: May 24 and June 4 notes, plus the existing project description; research and emulator development, without redistributing firmware.
+- Expedition33-JS: `content/posts/2026-12-04-expedition33-js-review/index.md`, explicitly an unofficial fan-made battle miniature, not the original game.
+- Power Amp: May and November public notes, described as circuit simulation rather than confirmed physical-hardware results.
+
+The icons are unchanged copies of the existing project icons and the previously published QEMU logo, with its original embedded attribution and license retained. No new music, playable media, video embeds or screenshots are included. No material from private repositories or conversations is used. The public ESP-SDR projects discussed in December are third-party work and are not presented as the user's own projects.
+
+## Local validation
+
+The Russian body contains 327 whitespace-separated words after removing Markdown links and markup. It was checked locally using nspell 2.1.5 and dictionary-ru 3.0.0, followed by manual wording review. Seven legitimate terms and dictionary gaps were reviewed explicitly: the binary-size unit, browser-related adjectives, PWM output, samples, internet radio and fan-made work. No unexplained spelling findings remain, and no draft text was sent to a spelling service.
+
+The ordinary build includes 46 published posts in each language and excludes both draft pages. The explicit draft build includes 47 posts in each language; its local link check reports 153 HTML pages, 400 local paths, 1,585 anchors and no failures. No production code changed, so no new tests were added.

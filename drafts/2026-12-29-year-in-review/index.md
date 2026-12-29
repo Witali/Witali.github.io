@@ -1,0 +1,64 @@
+---
+title: 'Итоги 2026 года: мои главные проекты'
+date: '2026-12-29'
+draft: true
+format: article
+tags: [Итоги года, Эмуляция, Аудио, Графика, Веб, ESP32, AVR, Z80]
+description: Звук без ОЗУ, эмуляторы, компактные кодеки и игра в 13 КиБ — коротко о главных проектах, над которыми я работал в 2026 году.
+sources:
+  - label: MicroMusic
+    url: https://witali.github.io/MicroMusic/
+    icon: images/micromusic.svg
+  - label: Z80 Lab
+    url: https://rudolff.bitbucket.io/
+    icon: images/z80-lab.svg
+  - label: ZX-video
+    url: https://witali.github.io/ZX-video/
+    icon: images/zx-video.svg
+  - label: QEMU-ESP32
+    url: https://github.com/Witali/QEMU-ESP32
+    icon: images/qemu.svg
+  - label: Web MIDI Player
+    url: https://witali.github.io/Web-MIDI-Player/
+    icon: images/web-midi-player.svg
+  - label: yoRadio
+    url: https://github.com/Witali/yoRadio
+  - label: HLV-codec
+    url: https://github.com/Witali/HLV-codec
+  - label: LPC Sound Codec Lab
+    url: https://witali.github.io/LPC-sound-codec/
+  - label: DosToEsp
+    url: https://github.com/Witali/DosToEsp
+  - label: PicoLang
+    url: https://github.com/Witali/picolang
+  - label: Block Palette Compression
+    url: https://witali.github.io/block-palette-compression/
+  - label: WebGL Image Decode Demo
+    url: https://witali.github.io/webgl-example/
+  - label: R36SX / SF3000
+    url: https://github.com/Witali/r36sx_disasm
+  - label: Expedition33-JS
+    url: https://witali.github.io/Expedition33-JS/
+  - label: Power Amp
+    url: https://witali.github.io/power-amp/
+  - label: AVR-Cookbook
+    url: https://github.com/Witali/AVR-Cookbook
+---
+
+Собрал в одном месте главные проекты 2026 года — от звука на маленьких процессорах до эмуляторов и игр в браузере.
+
+<!-- more -->
+
+- **[![](images/micromusic.svg) MicroMusic](https://witali.github.io/MicroMusic/)** — музыка и речь на AVR и Intel 8080, браузерные плееры и конвертер LPX; в ноябре сократил код LPX-плеера для ATtiny88 **с 5409 до 3583 байт без аудиоданных**, сохранив точный ШИМ-вывод в simavr.
+- **[![](images/z80-lab.svg) Z80 Lab](https://rudolff.bitbucket.io/)** — тестер, эмулятор и звуковые прошивки для Z80 без оперативной памяти: **55,84 секунды речи вместе с плеером поместились в 64 КиБ ПЗУ**, полный прогон проверен в эмуляторе при 20 МГц.
+- **[![](images/zx-video.svg) ZX-video](https://witali.github.io/ZX-video/)** — видео и звук для Spectrum 128, конвертер фотографий в настоящий экран 256×192 и адаптация **18 игр «Электроника» для TR-DOS**.
+- **[![](images/qemu.svg) QEMU-ESP32](https://github.com/Witali/QEMU-ESP32)** — развивал свою ветку эмулятора с моделями периферии, дисплеями I²C и SPI, экспериментальной поддержкой ESP8266 и виртуальными Bluetooth-устройствами для проверки прошивок.
+- **[![](images/web-midi-player.svg) Web MIDI Player](https://witali.github.io/Web-MIDI-Player/)** — браузерный MIDI-плеер с SoundFont и ядром на WebAssembly, отложенной загрузкой сэмплов, перемоткой и установкой как PWA.
+- **[yoRadio](https://github.com/Witali/yoRadio)** — в своей ветке интернет-радио добавлял поддержку плат и экранов, оптимизировал Opus и проверял восстановление Wi-Fi и воспроизведения после сетевых сбоев.
+- **[HLV-codec](https://github.com/Witali/HLV-codec)** и **[LPC Sound Codec Lab](https://witali.github.io/LPC-sound-codec/)** — две лаборатории кодеков: видео со звуком во внутренней оперативной памяти ESP32 и сравнение способов сжатия аудио в браузере.
+- **[DosToEsp](https://github.com/Witali/DosToEsp)** и **[PicoLang](https://github.com/Witali/picolang)** — экспериментальный перевод поддерживаемых DOS-программ с 8086 на ESP32 и собственный язык с первыми примерами для DOS и ZX Spectrum.
+- **[Block Palette Compression](https://witali.github.io/block-palette-compression/)** и **[WebGL Image Decode Demo](https://witali.github.io/webgl-example/)** — эксперименты с блочными палитрами, DCT, сжатием изображений и декодированием на GPU, которые можно посмотреть в браузере.
+- **[R36SX / SF3000](https://github.com/Witali/r36sx_disasm)** — исследование прошивки портативной консоли, собственные программы и доработка эмулятора Pico-286 для этой платформы.
+- **[Expedition33-JS](https://witali.github.io/Expedition33-JS/)** — неофициальная фанатская боевая миниатюра с пошаговыми решениями, парированием и процедурной графикой, упакованная в **ZIP размером 13 КиБ**.
+- **[Power Amp](https://witali.github.io/power-amp/)** — транзисторные усилители с оформленными схемами и воспроизводимыми расчётами усиления, полосы пропускания и искажений в ngspice.
+- **[AVR-Cookbook](https://github.com/Witali/AVR-Cookbook)** — **12 самостоятельных рецептов оптимизации AVR** с примерами, измерениями и документацией на русском и английском.
