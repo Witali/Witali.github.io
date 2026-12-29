@@ -36,6 +36,8 @@ During review on 2026-12-29, the user explicitly requested a closing mention of 
 
 Read-only local project documentation and 2026 Git histories confirm the bounded descriptions: Game & Watch adaptation for ZX Spectrum/TR-DOS, ongoing PowerManga port to ESP32, and QEMU's ESP32/ESP32-C3 WebAssembly port. PowerManga hardware validation remains pending, and the paragraph does not claim a completed physical-device port. This permission covers the specific project mentions; publication of the reviewed post still requires explicit approval.
 
+The user requested the localized name “игры «Электроника»” in the Russian closing paragraph while retaining “Game & Watch” in the English version. This changes the displayed name only, without broadening the authorized project scope.
+
 ## Local validation
 
 The initial outline contained 333 whitespace-separated Russian words after the early wording corrections; it was later expanded at the user's request. It was checked locally using nspell 2.1.5 and dictionary-ru 3.0.0, followed by manual wording review. Seven legitimate terms and dictionary gaps were reviewed explicitly: the binary-size unit, browser-related adjectives, PWM output, samples, internet radio and fan-made work. No draft text was sent to a spelling service. The user also clarified the yoRadio achievement as optimization of Opus decoding, added the Intel 386 support milestone and specified that PicoLang is a programming language; these edits are reflected in both languages.
