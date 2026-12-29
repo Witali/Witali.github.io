@@ -3,7 +3,7 @@ title: '2026 in review: my main projects'
 description: Sound without RAM, emulators, compact codecs and a game in 13 KiB — a short review of the main projects I worked on in 2026.
 ---
 
-Here are my main projects of 2026, from sound on tiny processors to emulators and browser games.
+Here are my main projects of 2026, from sound on 8-bit processors to emulators and browser games.
 
 <!-- more -->
 
