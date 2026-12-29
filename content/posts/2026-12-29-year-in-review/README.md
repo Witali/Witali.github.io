@@ -1,6 +1,6 @@
 # Review and source record
 
-The user requested a concise year-end review of their most notable projects. This is an unapproved local draft for 2026-12-29, confirmed against the user's local date in Europe/Budapest. Retain `draft: true` and do not push or deploy the draft before the user has reviewed the rendered result and explicitly approved publication.
+The user requested a concise year-end review of their most notable projects, reviewed the rendered result and explicitly approved publication on 2026-12-29. Their final correction specifies eight-bit processors in the introduction and is included in both languages. The approved post was moved into published content without further editorial changes.
 
 The English translation is `content/en/posts/2026-12-29-year-in-review.md` and inherits this draft's publication metadata. The thirteen short entries cover sixteen public projects, combining related tools to keep the review compact. A closing paragraph mentions three specifically authorized private adaptations without links. `format: article` and the explicit excerpt marker preserve a short journal preview.
 
@@ -34,7 +34,7 @@ The icons are unchanged copies of the existing project icons and the previously 
 
 During review on 2026-12-29, the user explicitly requested a closing mention of the Game & Watch adaptation and PowerManga port without repository links. After a separate question naming possible additional private projects and their purposes, the user authorized only QEMU-WASM. The paragraph is limited to those three names and brief purposes. It contains no private repository addresses, source paths, source code, assets, logs or operational details. No other private project is included or authorized by that choice.
 
-Read-only local project documentation and 2026 Git histories confirm the bounded descriptions: Game & Watch adaptation for ZX Spectrum/TR-DOS, ongoing PowerManga port to ESP32, and QEMU's ESP32/ESP32-C3 WebAssembly port. PowerManga hardware validation remains pending, and the paragraph does not claim a completed physical-device port. This permission covers the specific project mentions; publication of the reviewed post still requires explicit approval.
+Read-only local project documentation and 2026 Git histories confirm the bounded descriptions: Game & Watch adaptation for ZX Spectrum/TR-DOS, ongoing PowerManga port to ESP32, and QEMU's ESP32/ESP32-C3 WebAssembly port. PowerManga hardware validation remains pending, and the paragraph does not claim a completed physical-device port. This permission covers only the specific project mentions; the user subsequently gave the separate publication approval for the reviewed post on 2026-12-29.
 
 The user requested the localized name “игры «Электроника»” in the Russian closing paragraph while retaining “Game & Watch” in the English version. This changes the displayed name only, without broadening the authorized project scope.
 
@@ -44,4 +44,4 @@ The initial outline contained 333 whitespace-separated Russian words after the e
 
 At the MicroMusic and private-project review stage, the Russian body contained 422 words; the user subsequently expanded the yoRadio entry and refined the closing wording. The additional dictionary gaps for web players, PC, mono and non-public work were reviewed as legitimate Russian terms and forms.
 
-The ordinary build includes 46 published posts in each language and excludes both draft pages. The explicit draft build includes 47 posts in each language; its local link check reports 153 HTML pages, 400 local paths, 1,585 anchors and no failures. No production code changed, so no new tests were added.
+Before approval, the ordinary build included 46 published posts in each language and excluded both draft pages. The explicit draft build included 47 posts in each language; its local link check reported 153 HTML pages, 400 local paths, 1,585 anchors and no failures. No production code changed, so no new tests were added. All fifteen GitHub source repositories and the Bitbucket source were independently reconfirmed public without authentication immediately before preparing publication.
