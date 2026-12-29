@@ -198,10 +198,47 @@ test('only a reader who already opened this discussion resumes it on a sign-in r
   assert.ok(page.section.scrolled);
 });
 
+test('saved giscus sessions open posts in both languages without scrolling or changing session data', () => {
+  for (const lang of ['ru', 'en']) {
+    const saved = new Map([['giscus-session', '"test-session"']]);
+    const page = browser(`https://blog.example/${lang}/another-post.html?from=feed`, lang, categoryId, new Map(), ['github'], saved);
+    assert.equal(page.scripts.length, 1);
+    assert.equal(page.scripts[0].dataset.emitMetadata, '0');
+    assert.equal(page.section.scrolled, undefined);
+    assert.equal(saved.get('giscus-session'), '"test-session"');
+    page.scripts[0].onload();
+    assert.ok(page.button.hidden);
+    saved.delete('giscus-session');
+    const signedOut = browser(`https://blog.example/${lang}/next-post.html`, lang, categoryId, new Map(), ['github'], saved);
+    assert.equal(signedOut.scripts.length, 0);
+    assert.equal(signedOut.button.hidden, false);
+  }
+});
+
+test('automatic opening respects another selected provider and handles blocked storage', () => {
+  const saved = new Map([['giscus-session', '"test-session"'], ['pogromist.comments.provider', 'remark42']]);
+  const other = browser('https://blog.example/ru/post.html', 'ru', categoryId, new Map(), ['github', 'remark42'], saved);
+  assert.equal(other.tabs[1]['aria-selected'], 'true');
+  assert.equal(other.scripts.length, 0);
+  other.tabs[0].click();
+  assert.equal(other.scripts.length, 1);
+
+  const blocked = { get() { throw new Error('Storage blocked'); } };
+  const page = browser('https://blog.example/en/post.html', 'en', categoryId, new Map(), ['github'], blocked);
+  assert.equal(page.scripts.length, 0);
+  assert.equal(page.button.hidden, false);
+  page.button.click();
+  assert.equal(page.scripts.length, 1);
+});
+
 test('previews never contact giscus, even on a sign-in return', () => {
+  const saved = new Map([['giscus-session', '"test-session"']]);
   for (const page of [
     browser('http://127.0.0.1:4173/?giscus=sample'), browser('https://preview.example/'),
     browser('https://blog.example/', 'ru', ''),
+    browser('http://127.0.0.1:4173/', 'ru', categoryId, new Map(), ['github'], saved),
+    browser('https://preview.example/', 'ru', categoryId, new Map(), ['github'], saved),
+    browser('https://blog.example/', 'ru', '', new Map(), ['github'], saved),
   ]) {
     assert.ok(page.button.hidden);
     assert.equal(page.scripts.length, 0);

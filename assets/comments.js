@@ -121,7 +121,10 @@
   const callback = github && live && new URL(location.href).searchParams.get('giscus');
   const remarkLink = location.hash.startsWith('#remark42__comment-') && section.querySelector('#remark42');
   let returning = false;
+  let savedGithubSession = false;
   if (github && live) {
+    // The session belongs to giscus. Check only its presence; giscus validates it.
+    try { savedGithubSession = !!localStorage.getItem('giscus-session'); } catch {}
     try {
       returning = !!callback && sessionStorage.getItem(returnKey) === '1';
       sessionStorage.removeItem(returnKey);
@@ -150,5 +153,6 @@
     }
   }
   if (returning || remarkLink) section.scrollIntoView();
-  if (returning) loaders.get('github')?.();
+  const githubVisible = panels.some(panel => panel.dataset.provider === 'github' && !panel.hidden);
+  if (returning || (savedGithubSession && githubVisible)) loaders.get('github')?.();
 })();
